@@ -1,5 +1,8 @@
 package kr.swdl.modooonsil.greenhouse.service;
 
+import com.github.pagehelper.PageHelper;
+import kr.swdl.modooonsil.common.dto.PageRequest;
+import kr.swdl.modooonsil.common.dto.PageResponse;
 import kr.swdl.modooonsil.greenhouse.domain.Greenhouse;
 import kr.swdl.modooonsil.greenhouse.repository.GreenhouseRepository;
 import kr.swdl.modooonsil.member.repository.MemberRepository;
@@ -27,6 +30,14 @@ public class GreenhouseService {
         validateMember(memberId);
 
         return greenhouseRepository.findAll(memberId, greenhouseName, greenhouseType, coverType, mediumType);
+    }
+
+    public PageResponse<Greenhouse> findPage(Long memberId, String greenhouseName, String greenhouseType,
+            String coverType, String mediumType, PageRequest page) {
+        validateMember(memberId);
+        return PageResponse.from(PageHelper.<Greenhouse>startPage(page.getPage(), page.getSize())
+                .doSelectPageInfo(() -> greenhouseRepository.findAll(
+                        memberId, greenhouseName, greenhouseType, coverType, mediumType)));
     }
 
     /*

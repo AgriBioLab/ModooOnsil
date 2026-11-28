@@ -1,6 +1,7 @@
 
 package kr.swdl.modooonsil.greenhouse.service;
 
+import kr.swdl.modooonsil.common.dto.PageRequest;
 import kr.swdl.modooonsil.greenhouse.domain.Greenhouse;
 import kr.swdl.modooonsil.greenhouse.repository.GreenhouseRepository;
 import org.junit.jupiter.api.Test;
@@ -64,6 +65,30 @@ class GreenhouseServiceTest {
         );
 
         assertThat(result).isNotEmpty();
+    }
+
+    @Test
+    void 온실_목록은_검색_결과를_페이지로_나눈다() {
+        String name = "페이징 검증 온실";
+        Greenhouse request = Greenhouse.builder().greenhouseName(name).buildingCount(2).build();
+        Greenhouse first = greenhouseService.addGreenhouse(memberId, request);
+        Greenhouse second = greenhouseService.addGreenhouse(memberId, request);
+        Greenhouse deleted = greenhouseService.addGreenhouse(memberId, request);
+        greenhouseService.deleteGreenhouseById(memberId, deleted.getGreenhouseId());
+        Greenhouse annex = greenhouseService.addGreenhouse(memberId,
+                Greenhouse.builder().greenhouseName(name + " 별관").build());
+
+        var firstPage = greenhouseService.findPage(memberId, name, null, null, null, new PageRequest(1, 2));
+        var secondPage = greenhouseService.findPage(memberId, name, null, null, null, new PageRequest(2, 2));
+
+        assertThat(firstPage.getTotal()).isEqualTo(3);
+        assertThat(firstPage.getTotalPages()).isEqualTo(2);
+        assertThat(firstPage.getItems()).extracting(Greenhouse::getGreenhouseId)
+                .containsExactly(annex.getGreenhouseId(), second.getGreenhouseId());
+        assertThat(firstPage.getItems()).extracting(Greenhouse::getBuildingCount).containsExactly(null, 2);
+        assertThat(secondPage.getPage()).isEqualTo(2);
+        assertThat(secondPage.getItems()).extracting(Greenhouse::getGreenhouseId)
+                .containsExactly(first.getGreenhouseId());
     }
 
     /*

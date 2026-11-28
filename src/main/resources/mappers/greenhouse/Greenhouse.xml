@@ -4,44 +4,26 @@
 <mapper namespace="kr.swdl.modooonsil.greenhouse.repository.GreenhouseRepository">
 
     <!-- 온실 목록 조회 -->
-    <select id="findAll"
-            resultType="kr.swdl.modooonsil.greenhouse.domain.Greenhouse">
-
-        SELECT
-        greenhouse_id,
-        greenhouse_name,
-        greenhouse_type,
-        cover_type,
-        medium_type,
-        greenhouse_image_url
+    <select id="findAll" resultType="kr.swdl.modooonsil.greenhouse.domain.Greenhouse">
+        SELECT greenhouse_id, greenhouse_name, greenhouse_type, cover_type, medium_type, greenhouse_image_url,
+               building_count, registered_area
         FROM greenhouse
         WHERE member_id = #{memberId}
-        AND deleted_at IS NULL
-
+          AND deleted_at IS NULL
         <if test="greenhouseName != null and greenhouseName != ''">
-            AND greenhouse_name
-            LIKE CONCAT('%', #{greenhouseName}, '%')
+            AND greenhouse_name LIKE CONCAT('%', #{greenhouseName}, '%')
         </if>
-
         <if test="greenhouseType != null and greenhouseType != ''">
-            AND greenhouse_type
-            LIKE CONCAT('%', #{greenhouseType}, '%')
+            AND greenhouse_type LIKE CONCAT('%', #{greenhouseType}, '%')
         </if>
-
         <if test="coverType != null and coverType != ''">
-            AND cover_type
-            LIKE CONCAT('%', #{coverType}, '%')
+            AND cover_type LIKE CONCAT('%', #{coverType}, '%')
         </if>
-
         <if test="mediumType != null and mediumType != ''">
-            AND medium_type
-            LIKE CONCAT('%', #{mediumType}, '%')
+            AND medium_type LIKE CONCAT('%', #{mediumType}, '%')
         </if>
-
         ORDER BY created_at DESC, greenhouse_id DESC
-
     </select>
-
 
     <!-- 온실 상세 조회 -->
     <select id="findById"
