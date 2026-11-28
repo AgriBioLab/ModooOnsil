@@ -1,0 +1,54 @@
+name: ModooOnsil CI
+
+on:
+  pull_request:
+    branches: [dev]
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    env:
+      SERVER_PORT: "8080"
+      DB_DRIVER_NAME: org.mariadb.jdbc.Driver
+      DB_URL: jdbc:mariadb://127.0.0.1:3306/modooonsil_ci
+      DB_USERNAME: modooonsil_ci
+      DB_PASSWORD: ci-only-password
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Install and start MariaDB
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mariadb-server
+          sudo systemctl start mariadb
+
+      - name: Initialize test database
+        run: |
+          sudo mariadb <<'SQL'
+          CREATE DATABASE modooonsil_ci CHARACTER SET utf8mb4;
+          CREATE USER 'modooonsil_ci'@'127.0.0.1'
+            IDENTIFIED BY 'ci-only-password';
+          GRANT SELECT, INSERT, UPDATE, DELETE ON modooonsil_ci.*
+            TO 'modooonsil_ci'@'127.0.0.1';
+          SQL
+          sudo mariadb --default-character-set=utf8mb4 modooonsil_ci < .github/sql/schema.sql
+          sudo mariadb --default-character-set=utf8mb4 modooonsil_ci < .github/sql/fixtures.sql
+
+      - name: Build and run tests
+        run: bash ./gradlew build
