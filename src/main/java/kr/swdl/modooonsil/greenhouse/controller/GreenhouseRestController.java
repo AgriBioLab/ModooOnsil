@@ -1,5 +1,7 @@
 package kr.swdl.modooonsil.greenhouse.controller;
 
+import kr.swdl.modooonsil.common.dto.PageRequest;
+import kr.swdl.modooonsil.common.dto.PageResponse;
 import kr.swdl.modooonsil.greenhouse.domain.Greenhouse;
 import kr.swdl.modooonsil.greenhouse.service.GreenhouseService;
 import kr.swdl.modooonsil.security.CustomUserDetails;
@@ -39,6 +41,19 @@ public class GreenhouseRestController {
         List<Greenhouse> result = greenhouseService.findAll(memberId, greenhouseName, greenhouseType, coverType, mediumType);
 
         return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/page")
+    public PageResponse<Greenhouse> findPage(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @RequestParam(required = false) String greenhouseName,
+            @RequestParam(required = false) String greenhouseType,
+            @RequestParam(required = false) String coverType,
+            @RequestParam(required = false) String mediumType,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "9") int size) {
+        return greenhouseService.findPage(requireMemberId(userDetails), greenhouseName, greenhouseType,
+                coverType, mediumType, new PageRequest(page, size));
     }
 
     /*

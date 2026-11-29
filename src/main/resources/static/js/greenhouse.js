@@ -9,10 +9,11 @@
     currentMember,
     showAccount,
     bindAccount,
-    setCurrentMenu
+    setCurrentMenu,
+    renderPagination
   } = window.ModooCommon;
 
-  let allGreenhouses = [];
+  let activeRequest;
 
   // === 1. 카드 · 필터 렌더링 ===
 
@@ -63,91 +64,70 @@
     `;
   }
 
-  function renderFilteredList() {
+  async function requestList(path, signal) {
+    const response = await fetch('/api/greenhouses' + path, {
+      headers: { Accept: 'application/json' },
+      signal
+    });
+    if (response.status === 401) {
+      location.replace('/login');
+      return;
+    }
+    if (!response.ok) throw new Error('온실 목록을 불러오지 못했습니다.');
+    return response.json();
+  }
+
+  async function loadFilterOptions(form) {
+    const greenhouses = await requestList('');
+    if (!greenhouses) return;
+
+    for (const select of form.querySelectorAll('select')) {
+      setSelectOptions(select, greenhouses.map(house => house[select.name]));
+    }
+  }
+
+  async function loadPage(filters, page = 1) {
     const grid = document.getElementById('ghCardGrid');
-    const totalEl = document.getElementById('ghTotal');
-    if (!grid || !totalEl) return;
+    const total = document.getElementById('ghTotal');
+    const pagination = document.getElementById('ghPagination');
 
-    const nameVal = document.getElementById('ghFilterName')?.value || '';
-    const typeVal = document.getElementById('ghFilterType')?.value || '';
-    const coverVal = document.getElementById('ghFilterCover')?.value || '';
-    const mediumVal = document.getElementById('ghFilterMedium')?.value || '';
+    activeRequest?.abort();
+    const request = new AbortController();
+    activeRequest = request;
+    const params = new URLSearchParams(filters);
+    params.set('page', String(page));
 
-    const filtered = allGreenhouses.filter(house => {
-      const name = house.greenhouseName || house.name || '';
-      const type = house.greenhouseType || house.type || '';
-      const cover = house.coveringType || house.coverType || '';
-      const medium = house.mediumType || '';
-      return (
-        (!nameVal || name === nameVal) &&
-        (!typeVal || type === typeVal) &&
-        (!coverVal || cover === coverVal) &&
-        (!mediumVal || medium === mediumVal)
-      );
+    try {
+      const result = await requestList('/page?' + params, request.signal);
+      if (!result || request.signal.aborted) return;
+
+      if (page > Math.max(1, result.totalPages)) {
+        return loadPage(filters, Math.max(1, result.totalPages));
+      }
+
+      total.textContent = String(result.total);
+      grid.innerHTML = result.items.length
+        ? result.items.map(renderGreenhouseCard).join('')
+        : '<p class="empty">조건에 맞는 온실이 없습니다.</p>';
+      renderPagination(pagination, result.page, result.totalPages, next => loadPage(filters, next));
+    } catch (failure) {
+      if (request.signal.aborted) return;
+      total.textContent = '0';
+      grid.innerHTML = `<p class="empty" role="alert">${escapeHtml(failure.message)}</p>`;
+      renderPagination(pagination, 1, 0);
+    }
+  }
+
+  function bindEvents(form) {
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      loadPage(new FormData(form));
     });
 
-    totalEl.textContent = String(filtered.length);
-    grid.innerHTML = filtered.length
-      ? filtered.map(renderGreenhouseCard).join('')
-      : '<p class="empty">조건에 맞는 온실이 없습니다.</p>';
-  }
-
-  // === 2. 서버 데이터 조회 · 이벤트 바인딩 ===
-
-  async function loadGreenhouses() {
-    const grid = document.getElementById('ghCardGrid');
-    try {
-      const response = await fetch('/api/greenhouses', { headers: { Accept: 'application/json' } });
-      if (response.status === 401) {
-        location.replace('/login');
-        return;
-      }
-      if (!response.ok) {
-        throw new Error('온실 목록을 불러오지 못했습니다.');
-      }
-
-      allGreenhouses = await response.json();
-      setSelectOptions(
-        document.getElementById('ghFilterName'),
-        allGreenhouses.map(house => house.greenhouseName || house.name)
-      );
-      setSelectOptions(
-        document.getElementById('ghFilterType'),
-        allGreenhouses.map(house => house.greenhouseType || house.type)
-      );
-      setSelectOptions(
-        document.getElementById('ghFilterCover'),
-        allGreenhouses.map(house => house.coveringType || house.coverType)
-      );
-      setSelectOptions(
-        document.getElementById('ghFilterMedium'),
-        allGreenhouses.map(house => house.mediumType)
-      );
-      renderFilteredList();
-    } catch (failure) {
-      if (grid) {
-        grid.innerHTML = `<p class="empty" role="alert">${escapeHtml(failure.message)}</p>`;
-      }
-    }
-  }
-
-  function bindEvents() {
-    const form = document.getElementById('ghFilters');
-    const resetBtn = document.getElementById('ghResetBtn');
-
-    if (form) {
-      form.addEventListener('submit', event => {
-        event.preventDefault();
-        renderFilteredList();
-      });
-    }
-
-    if (resetBtn && form) {
-      resetBtn.addEventListener('click', () => {
-        form.reset();
-        renderFilteredList();
-      });
-    }
+    document.getElementById('ghResetBtn').addEventListener('click', () => {
+      form.reset();
+      loadPage(new FormData(form));
+    });
   }
 
   // === 3. 페이지 진입점 ===
@@ -165,7 +145,13 @@
       location.href = '/mypage';
     });
     setCurrentMenu('gh-list');
-    bindEvents();
-    await loadGreenhouses();
+    const form = document.getElementById('ghFilters');
+    bindEvents(form);
+    await Promise.all([
+      loadPage(new FormData(form)),
+      loadFilterOptions(form).catch(() => {
+        notify('온실 검색 조건을 불러오지 못했습니다.');
+      })
+    ]);
   });
 })();

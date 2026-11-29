@@ -37,14 +37,14 @@
                 <form class="list-filter-strip" id="ghFilters">
                   <label class="list-ctrl-field" for="ghFilterName">
                     <span>온실명</span>
-                    <select class="ctrl" id="ghFilterName" name="name">
+                    <select class="ctrl" id="ghFilterName" name="greenhouseName">
                       <option value="">전체</option>
                     </select>
                   </label>
 
                   <label class="list-ctrl-field" for="ghFilterType">
                     <span>온실유형</span>
-                    <select class="ctrl" id="ghFilterType" name="type">
+                    <select class="ctrl" id="ghFilterType" name="greenhouseType">
                       <option value="">전체</option>
                     </select>
                   </label>
@@ -83,6 +83,7 @@
                     <p class="empty">온실 목록을 불러오는 중입니다.</p>
                   </div>
                 </div>
+                <nav id="ghPagination" class="pagination list-foot" aria-label="온실 목록 페이지" hidden></nav>
               </section>
 
             </div>
