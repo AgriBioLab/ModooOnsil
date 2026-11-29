@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="kr.swdl.modooonsil.greenhouse.repository.EnvironmentHistoryRepository">
+<mapper namespace="kr.swdl.modooonsil.environment.repository.EnvironmentHistoryRepository">
 
-    <select id="findEnvironmentsByPlanId" resultType="kr.swdl.modooonsil.greenhouse.domain.EnvironmentHistory" parameterType="map">
+    <select id="findEnvironmentsByPlanId" resultType="kr.swdl.modooonsil.environment.domain.EnvironmentHistory" parameterType="map">
         SELECT
         environment_history_id,
         plan_id,
@@ -28,7 +28,7 @@
         ORDER BY environment_history_id DESC;
     </select>
 
-    <select id="findCurrentEnvironmentByPlanId" resultType="kr.swdl.modooonsil.greenhouse.domain.EnvironmentHistory" parameterType="Long">
+    <select id="findCurrentEnvironmentByPlanId" resultType="kr.swdl.modooonsil.environment.domain.EnvironmentHistory" parameterType="Long">
         SELECT
         environment_history_id,
         plan_id,
@@ -48,7 +48,7 @@
         LIMIT 1;
     </select>
 
-    <insert id="addEnvironmentHistory" parameterType="kr.swdl.modooonsil.greenhouse.domain.EnvironmentHistory">
+    <insert id="addEnvironmentHistory" parameterType="kr.swdl.modooonsil.environment.domain.EnvironmentHistory">
         INSERT INTO greenhouse_environment_history (
             plan_id,
             measured_at,

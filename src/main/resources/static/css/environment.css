@@ -367,3 +367,7 @@
 .env-issue-action-panel {
   margin-top: 12px;
 }
+
+.env-history-panel [hidden] {
+  display: none;
+}
