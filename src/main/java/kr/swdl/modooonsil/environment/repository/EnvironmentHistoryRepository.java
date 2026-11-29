@@ -1,6 +1,6 @@
-package kr.swdl.modooonsil.greenhouse.repository;
+package kr.swdl.modooonsil.environment.repository;
 
-import kr.swdl.modooonsil.greenhouse.domain.EnvironmentHistory;
+import kr.swdl.modooonsil.environment.domain.EnvironmentHistory;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.time.LocalDateTime;

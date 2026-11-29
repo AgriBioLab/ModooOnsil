@@ -16,7 +16,7 @@
     'issue-list': '/preparing.html?page=issue',
     'cycle-list': '/cultivation-plans',
     'gh-list': '/greenhouses',
-    'env-list': '/preparing.html?page=env',
+    'env-list': '/greenhouses/environments',
     list: '/cultivation-diaries',
     create: '/cultivation-diaries/new'
   };

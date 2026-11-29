@@ -1,4 +1,4 @@
-package kr.swdl.modooonsil.greenhouse.domain;
+package kr.swdl.modooonsil.environment.domain;
 
 import kr.swdl.modooonsil.common.BaseEntity;
 import lombok.*;
