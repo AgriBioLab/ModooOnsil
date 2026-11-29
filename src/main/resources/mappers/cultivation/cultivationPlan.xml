@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.swdl.modooonsil.cultivation.plan.repository.CultivationPlanRepository">
+
+    <select id="findAll"
+            resultType="kr.swdl.modooonsil.cultivation.plan.domain.vo.FindAllCultivationPlanVO"
+            parameterType="kr.swdl.modooonsil.cultivation.plan.domain.vo.FindAllCultivationPlanVO">
+        <include refid="planListSearch"/>
+        <if test="planStatus != null">
+            AND p.plan_status LIKE CONCAT('%', #{planStatus},'%')
+        </if>
+        ORDER BY p.plan_id DESC
+    </select>
+
+    <select id="findForPage"
+            resultType="kr.swdl.modooonsil.cultivation.plan.domain.vo.FindAllCultivationPlanVO"
+            parameterType="kr.swdl.modooonsil.cultivation.plan.domain.vo.FindAllCultivationPlanVO">
+        <include refid="planListSearch"/>
+        <if test="planStatus != null">
+            AND p.plan_status = #{planStatus}
+        </if>
+        ORDER BY p.plan_id DESC
+    </select>
+
+    <sql id="planListSearch">
+        SELECT p.member_id, p.plan_id, p.plan_name, g.greenhouse_name, c.crop_name, c.variety_name, p.plan_status, p.planned_start_date, p.planned_end_date, p.actual_start_date, p.actual_end_date
+        FROM cultivation_plan AS p
+            JOIN greenhouse AS g ON g.greenhouse_id = p.greenhouse_id
+            JOIN crop_stage_standard AS s ON s.standard_id = p.standard_id
+            JOIN crop AS c ON c.crop_id = s.crop_id
+        WHERE p.member_id = #{memberId} AND p.deleted_at IS NULL
+        <if test="planName != null">
+            AND p.plan_name LIKE CONCAT('%', TRIM(#{planName}),'%')
+        </if>
+        <if test="greenhouseName != null">
+            AND g.greenhouse_name LIKE CONCAT('%', #{greenhouseName},'%')
+        </if>
+        <if test="cropName != null">
+            AND c.crop_name LIKE CONCAT('%', #{cropName},'%')
+        </if>
+        <if test="varietyName != null">
+            AND c.variety_name LIKE CONCAT('%', #{varietyName},'%')
+        </if>
+        <if test="plannedStartDate != null">
+            AND p.planned_end_date >= #{plannedStartDate}
+        </if>
+        <if test="plannedEndDate != null">
+            AND #{plannedEndDate} >= p.planned_start_date
+        </if>
+        <if test="actualStartDate != null">
+            AND (p.actual_end_date >= #{actualStartDate} OR p.actual_end_date IS NULL)
+        </if>
+        <if test="actualEndDate != null">
+            AND #{actualEndDate} >= p.actual_start_date
+        </if>
+    </sql>
+
+    <select id="findByMemberIdAndPlanId" parameterType="Long" resultType="kr.swdl.modooonsil.cultivation.plan.domain.vo.FindCultivationPlanDetailVO">
+        SELECT
+            cp.plan_id,
+            cp.greenhouse_id,
+            c.crop_id,
+            cp.standard_id,
+            cp.plan_name,
+            g.greenhouse_name,
+            c.crop_name,
+            c.variety_name,
+            cp.planned_start_date,
+            cp.planned_end_date,
+            cp.actual_start_date,
+            cp.actual_end_date,
+            cp.plan_status,
+            cp.end_reason,
+            cp.created_at,
+            cp.updated_at,
+            cp.deleted_at
+        FROM cultivation_plan AS cp
+                 JOIN greenhouse AS g ON g.greenhouse_id = cp.greenhouse_id
+                 JOIN crop_stage_standard AS css ON css.standard_id = cp.standard_id
+                 JOIN crop AS c ON c.crop_id = css.crop_id
+        WHERE cp.member_id = #{memberId} AND cp.plan_id = #{planId} AND cp.deleted_at IS NULL;
+    </select>
+
+    <select id="findDeletedByMemberIdAndPlanId" parameterType="Long" resultType="kr.swdl.modooonsil.cultivation.plan.domain.vo.FindCultivationPlanDetailVO">
+        SELECT
+            cp.plan_id,
+            cp.greenhouse_id,
+            c.crop_id,
+            cp.standard_id,
+            cp.plan_name,
+            g.greenhouse_name,
+            c.crop_name,
+            c.variety_name,
+            cp.planned_start_date,
+            cp.planned_end_date,
+            cp.actual_start_date,
+            cp.actual_end_date,
+            cp.plan_status,
+            cp.end_reason,
+            cp.created_at,
+            cp.updated_at,
+            cp.deleted_at
+        FROM cultivation_plan AS cp
+                 JOIN greenhouse AS g ON g.greenhouse_id = cp.greenhouse_id
+                 JOIN crop_stage_standard AS css ON css.standard_id = cp.standard_id
+                 JOIN crop AS c ON c.crop_id = css.crop_id
+        WHERE cp.member_id = #{memberId} AND cp.plan_id = #{planId} AND cp.deleted_at IS NOT NULL;
+    </select>
+    
+    <insert id="addCultivationPlan"
+            parameterType="kr.swdl.modooonsil.cultivation.plan.domain.vo.CultivationPlan"
+            useGeneratedKeys="true"
+            keyProperty="planId"
+            keyColumn="plan_id">
+        INSERT INTO cultivation_plan (
+            greenhouse_id,
+            member_id,
+            standard_id,
+            plan_name,
+            plan_status,
+            planned_start_date,
+            planned_end_date,
+            created_at
+        )
+        VALUES (
+                   #{greenhouseId},
+                   #{memberId},
+                   #{standardId},
+                   #{planName},
+                   '미진행',
+                   #{plannedStartDate},
+                   #{plannedEndDate},
+                   NOW()
+               )
+    </insert>
+
+    <update id="updateCultivationPlan"
+            parameterType="kr.swdl.modooonsil.cultivation.plan.domain.vo.UpdateCultivationPlan">
+        UPDATE cultivation_plan
+        <set>
+            <if test="planName != null">
+                plan_name = #{planName},
+            </if>
+
+            <if test="greenhouseId != null">
+                greenhouse_id = #{greenhouseId},
+            </if>
+
+            <if test="standardId != null">
+                standard_id = #{standardId},
+            </if>
+
+            <if test="plannedStartDate != null">
+                planned_start_date = #{plannedStartDate},
+            </if>
+
+            <if test="plannedEndDate != null">
+                planned_end_date = #{plannedEndDate},
+            </if>
+
+            updated_at = NOW()
+        </set>
+        WHERE
+            member_id = #{memberId} AND plan_id = #{planId} AND plan_status = '미진행' AND deleted_at IS NULL
+    </update>
+
+    <update id="updateCultivationPlanStart" parameterType="Long">
+        UPDATE cultivation_plan
+        SET
+            actual_start_date = NOW(),
+            plan_status = '진행',
+            updated_at = NOW()
+        WHERE member_id = #{memberId}
+          AND plan_id = #{planId}
+          AND plan_status = '미진행'
+          AND actual_start_date IS NULL
+          AND actual_end_date IS NULL
+          AND deleted_at IS NULL
+    </update>
+
+    <update id="updateCultivationPlanEnd" parameterType="kr.swdl.modooonsil.cultivation.plan.domain.vo.CultivationPlan">
+        UPDATE cultivation_plan
+        SET
+            actual_end_date = NOW(),
+            plan_status = '종료',
+            end_reason = #{endReason},
+            updated_at = NOW()
+        WHERE member_id = #{memberId}
+          AND plan_id = #{planId}
+          AND plan_status = '진행'
+          AND actual_start_date IS NOT NULL
+          AND actual_end_date IS NULL
+          AND deleted_at IS NULL
+    </update>
+
+    <update id="deleteCultivationPlan" parameterType="Long">
+        UPDATE cultivation_plan
+        SET
+            deleted_at = NOW()
+        WHERE
+            member_id = #{memberId} AND plan_id = #{planId} AND plan_status = '미진행'
+    </update>
+
+    <select id="existsOngoingPlanInSameGreenhouse" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1
+            FROM cultivation_plan AS target
+                     JOIN cultivation_plan AS ongoing
+                          ON ongoing.greenhouse_id = target.greenhouse_id
+            WHERE target.member_id = #{memberId}
+              AND target.plan_id = #{planId}
+              AND target.deleted_at IS NULL
+              AND ongoing.plan_id != target.plan_id
+              AND ongoing.plan_status = '진행'
+              AND ongoing.deleted_at IS NULL
+        )
+    </select>
+</mapper>
