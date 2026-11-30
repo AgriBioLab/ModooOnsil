@@ -54,19 +54,19 @@
       }
     }
 
+    const DEFAULT_GREENHOUSE_IMAGE = '/img/gh-a.jpg';
     const layout = document.getElementById('ghDetailLayout');
     const photoBox = document.getElementById('ghPhotoBox');
     const photo = document.getElementById('ghDetailPhoto');
     if (layout && photoBox && photo) {
-      if (imageUrl) {
-        layout.classList.add('gh-detail-layout');
-        photoBox.classList.remove('hidden');
-        photo.src = imageUrl;
-        photo.alt = `${name} 사진`;
-      } else {
-        layout.classList.remove('gh-detail-layout');
-        photoBox.classList.add('hidden');
-      }
+      layout.classList.add('gh-detail-layout');
+      photoBox.classList.remove('hidden');
+      photo.onerror = () => {
+        photo.onerror = null;
+        photo.src = DEFAULT_GREENHOUSE_IMAGE;
+      };
+      photo.src = imageUrl || DEFAULT_GREENHOUSE_IMAGE;
+      photo.alt = `${name} 사진`;
     }
 
     setText('ghDetailArea', house.registeredArea != null ? `${house.registeredArea} ㎡` : '—');
