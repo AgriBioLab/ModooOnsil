@@ -89,35 +89,38 @@
                 <nav id="issuePagination" class="pagination list-foot" aria-label="온실 환경 이슈 목록 페이지" hidden></nav>
               </section>
 
-              <!-- 조치 상태 · 내용 관리 패널 -->
-              <section class="panel env-issue-action-panel" id="issueActionPanel" aria-label="환경 이슈 조치 관리" hidden>
-                <div class="panel-head">
-                  <p class="panel-title">환경 이슈 조치 관리</p>
-                  <button type="button" class="btn xs" id="issueActionCloseBtn">닫기</button>
-                </div>
-                <div class="panel-body">
-                  <div class="issue-action-summary" id="issueActionSummary"></div>
-                  <form class="issue-action-form" id="issueActionForm">
-                    <div class="field">
-                      <label for="issueNextStatus">조치 상태</label>
-                      <select class="ctrl" id="issueNextStatus" name="issueStatus" required>
-                        <option value="발생">발생</option>
-                        <option value="조치중">조치중</option>
-                        <option value="조치 완료">조치 완료</option>
-                      </select>
-                    </div>
-                    <div class="field">
-                      <label for="issueActionContent">조치 내용</label>
-                      <textarea class="ctrl" id="issueActionContent" name="actionContent" rows="3"
-                                placeholder="조치 내역 또는 점검 메모를 입력하세요."></textarea>
-                    </div>
-                    <div class="issue-action-buttons">
-                      <button type="button" class="btn" id="issueActionCancelBtn">취소</button>
-                      <button type="submit" class="btn main" id="issueActionSaveBtn">저장</button>
-                    </div>
-                  </form>
-                </div>
-              </section>
+              <!-- 조치 상태 · 내용 관리 모달 -->
+              <div class="env-issue-modal" id="issueActionModal" role="dialog" aria-modal="true"
+                   aria-labelledby="issueActionModalTitle" hidden>
+                <section class="panel env-issue-modal-dialog" aria-label="환경 이슈 조치 관리">
+                  <div class="panel-head">
+                    <p class="panel-title" id="issueActionModalTitle">환경 이슈 조치 관리</p>
+                    <button type="button" class="btn xs" id="issueActionCloseBtn">닫기</button>
+                  </div>
+                  <div class="panel-body">
+                    <div class="issue-action-summary" id="issueActionSummary"></div>
+                    <form class="issue-action-form" id="issueActionForm">
+                      <div class="field">
+                        <label for="issueNextStatus">조치 상태</label>
+                        <select class="ctrl" id="issueNextStatus" name="issueStatus" required>
+                          <option value="발생">발생</option>
+                          <option value="조치중">조치중</option>
+                          <option value="조치 완료">조치 완료</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label for="issueActionContent">조치 내용</label>
+                        <textarea class="ctrl" id="issueActionContent" name="actionContent" rows="4"
+                                  placeholder="조치 내역 또는 점검 메모를 입력하세요."></textarea>
+                      </div>
+                      <div class="issue-action-buttons">
+                        <button type="button" class="btn" id="issueActionCancelBtn">취소</button>
+                        <button type="submit" class="btn main" id="issueActionSaveBtn">저장</button>
+                      </div>
+                    </form>
+                  </div>
+                </section>
+              </div>
 
             </div>
           </div>

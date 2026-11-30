@@ -364,12 +364,26 @@
   padding: 20px;
 }
 
-.env-issue-action-panel {
-  margin-top: 12px;
+.env-issue-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.45);
 }
 
-.env-issue-action-panel[hidden] {
+.env-issue-modal[hidden] {
   display: none;
+}
+
+.env-issue-modal-dialog {
+  width: min(540px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
 }
 
 .issue-action-summary {
