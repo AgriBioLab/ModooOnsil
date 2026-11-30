@@ -34,10 +34,14 @@
     <div class="list-summary-bar">
       <span class="list-total-count" aria-live="polite">총 <span class="list-count-value" id="diaryTotal">0</span>건</span>
       <div class="list-summary-actions">
+        <div class="diary-view-switch" role="group" aria-label="보기 전환">
+          <button type="button" id="viewListBtn" aria-pressed="true">목록</button>
+          <button type="button" id="viewCalendarBtn" aria-pressed="false">달력</button>
+        </div>
         <a class="btn main xs" th:href="@{/cultivation-diaries/new}">+ 재배일지작업 등록</a>
       </div>
     </div>
-    <div class="tablewrap">
+    <div id="diaryTableWrap" class="tablewrap">
       <table class="data-table diary-table">
         <caption class="sr-only">재배일지작업 목록</caption>
         <thead>
@@ -58,5 +62,46 @@
       </table>
     </div>
     <nav id="diaryPagination" class="pagination list-foot" aria-label="재배일지 목록 페이지" hidden></nav>
+
+    <div id="diaryCalendarView" class="diary-calendar-layout" hidden>
+      <div class="panel">
+        <div class="diary-calendar-toolbar">
+          <div class="diary-month-navigation">
+            <button type="button" class="btn diary-month-button" id="calPrevMonth" aria-label="이전 달">‹</button>
+            <h2 id="calMonthTitle">2026년 11월</h2>
+            <button type="button" class="btn diary-month-button" id="calNextMonth" aria-label="다음 달">›</button>
+          </div>
+          <button type="button" class="btn xs" id="calTodayBtn">오늘</button>
+        </div>
+        <div class="diary-month-summary">
+          <span id="calMonthSummaryText">이달의 재배일지 0건</span>
+          <div class="diary-calendar-legend">
+            <span class="is-complete">완료</span>
+            <span class="is-incomplete">미완료 포함</span>
+          </div>
+        </div>
+        <div class="diary-calendar-weekdays" aria-hidden="true">
+          <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+        </div>
+        <div id="diaryCalendarGrid" class="diary-calendar-grid"></div>
+        <div class="diary-calendar-foot">
+          <span>날짜를 선택하면 오른쪽에서 해당 일자의 재배일지·작업 내역을 확인할 수 있습니다.</span>
+        </div>
+      </div>
+
+      <aside class="panel diary-day-details" aria-label="선택 일자 재배일지 상세">
+        <div class="diary-day-heading">
+          <span>선택 일자</span>
+          <h2 id="calSelectedDateLabel">—</h2>
+          <p id="calSelectedDateMeta"></p>
+        </div>
+        <div id="calDayTasks" class="diary-day-tasks">
+          <div class="diary-day-empty">
+            <strong>날짜를 선택하세요</strong>
+            <p>달력에서 날짜를 누르면 등록된 재배일지가 표시됩니다.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
   </section>
 </div>

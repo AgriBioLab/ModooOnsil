@@ -232,7 +232,8 @@
 
     form.addEventListener('submit', event => {
       event.preventDefault();
-      loadList(buildFilterQuery(form));
+      if (currentMode === 'calendar') loadCalendar(buildFilterQuery(form));
+      else loadList(buildFilterQuery(form));
     });
 
     if (resetBtn) {
@@ -242,7 +243,8 @@
         if (datePicker.setSingleDateValue) {
           datePicker.setSingleDateValue('workDateFilter', '');
         }
-        loadList(buildFilterQuery(form));
+        if (currentMode === 'calendar') loadCalendar(buildFilterQuery(form));
+        else loadList(buildFilterQuery(form));
       });
     }
 
@@ -251,6 +253,216 @@
       const value = initial.get(key);
       if (value) initialQuery.set(key, value);
     }
+
+    const viewListBtn = document.getElementById('viewListBtn');
+    const viewCalendarBtn = document.getElementById('viewCalendarBtn');
+    const tableWrap = document.getElementById('diaryTableWrap');
+    const pagination = document.getElementById('diaryPagination');
+    const calendarView = document.getElementById('diaryCalendarView');
+    const calGrid = document.getElementById('diaryCalendarGrid');
+    const calMonthTitle = document.getElementById('calMonthTitle');
+    const calMonthSummaryText = document.getElementById('calMonthSummaryText');
+    const calSelectedDateLabel = document.getElementById('calSelectedDateLabel');
+    const calSelectedDateMeta = document.getElementById('calSelectedDateMeta');
+    const calDayTasks = document.getElementById('calDayTasks');
+
+    let currentMode = 'list';
+    let calendarMonth = new Date();
+    calendarMonth.setDate(1);
+    let selectedDateStr = '';
+    let calendarItems = [];
+
+    function toIsoDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function renderDayDetails(dateStr) {
+      selectedDateStr = dateStr;
+      if (calSelectedDateLabel) calSelectedDateLabel.textContent = dateStr || '—';
+      const matches = calendarItems.filter(item => item.workedAt?.slice(0, 10) === dateStr);
+      if (calSelectedDateMeta) {
+        const totalTasks = matches.reduce((s, d) => s + (d.taskCount || 0), 0);
+        const incomplete = matches.reduce((s, d) => s + (d.incompleteTaskCount || 0), 0);
+        calSelectedDateMeta.textContent = matches.length
+          ? `재배일지 ${matches.length}건 · 작업 ${totalTasks}건 (미완료 ${incomplete}건)`
+          : '등록된 재배일지가 없습니다.';
+      }
+      if (!calDayTasks) return;
+      if (!matches.length) {
+        calDayTasks.innerHTML = `
+          <div class="diary-day-empty">
+            <strong>등록된 일지가 없습니다</strong>
+            <p>${escapeHtml(dateStr)}에 작성된 재배일지가 없습니다.</p>
+          </div>`;
+        return;
+      }
+      calDayTasks.innerHTML = matches.map(diary => {
+        const detailHref = `/cultivation-diaries/${encodeURIComponent(diary.diaryId)}`;
+        const badgeClass = diary.incompleteTaskCount > 0 ? 'bg-light-warning' : 'bg-light-success';
+        const statusText = diary.incompleteTaskCount > 0
+          ? `미완료 ${diary.incompleteTaskCount} / 전체 ${diary.taskCount}`
+          : `완료 ${diary.taskCount}건`;
+        return `
+          <article class="diary-work-card">
+            <div class="diary-work-top">
+              <time>${escapeHtml(diary.workedAt?.slice(0, 10))}</time>
+              <span class="krds-badge ${badgeClass}">${escapeHtml(statusText)}</span>
+            </div>
+            <h3>${escapeHtml(diary.planName)}</h3>
+            <p class="diary-work-meta"><strong>${escapeHtml(diary.greenhouseName)}</strong> · ${escapeHtml(diary.cropName)} (${escapeHtml(diary.varietyName)})</p>
+            <p class="diary-work-cycle">생육단계: ${escapeHtml(diary.growthStage || '-')}</p>
+            <div class="diary-work-actions" style="margin-top:10px;">
+              <a class="linkbtn" href="${escapeHtml(detailHref)}">상세 보기 →</a>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function renderCalendar() {
+      if (!calGrid) return;
+      const year = calendarMonth.getFullYear();
+      const month = calendarMonth.getMonth();
+      if (calMonthTitle) calMonthTitle.textContent = `${year}년 ${month + 1}월`;
+
+      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+      const monthDiaries = calendarItems.filter(item => item.workedAt?.startsWith(monthPrefix));
+      if (calMonthSummaryText) {
+        calMonthSummaryText.textContent = `이달의 재배일지 ${monthDiaries.length}건`;
+      }
+
+      const firstDay = new Date(year, month, 1);
+      const startDay = new Date(year, month, 1 - firstDay.getDay());
+      const todayStr = toIsoDate(new Date());
+
+      if (!selectedDateStr || !selectedDateStr.startsWith(monthPrefix)) {
+        selectedDateStr = monthDiaries[0]?.workedAt?.slice(0, 10) || (todayStr.startsWith(monthPrefix) ? todayStr : `${monthPrefix}-01`);
+      }
+
+      const byDate = new Map();
+      for (const d of calendarItems) {
+        const key = d.workedAt?.slice(0, 10);
+        if (!key) continue;
+        if (!byDate.has(key)) byDate.set(key, []);
+        byDate.get(key).push(d);
+      }
+
+      const cells = [];
+      for (let i = 0; i < 42; i++) {
+        const cur = new Date(startDay.getFullYear(), startDay.getMonth(), startDay.getDate() + i);
+        const dateStr = toIsoDate(cur);
+        const isOutside = cur.getMonth() !== month;
+        const isToday = dateStr === todayStr;
+        const isSelected = dateStr === selectedDateStr;
+        const list = byDate.get(dateStr) || [];
+        const totalTasks = list.reduce((s, d) => s + (d.taskCount || 0), 0);
+        const incomplete = list.reduce((s, d) => s + (d.incompleteTaskCount || 0), 0);
+
+        const badges = list.slice(0, 2).map(d => {
+          const cls = d.incompleteTaskCount > 0 ? 'bg-light-warning' : 'bg-light-success';
+          return `<span class="krds-badge ${cls} diary-type-badge">${escapeHtml(d.greenhouseName)}</span>`;
+        }).join('');
+        const more = list.length > 2 ? `<span class="diary-day-more">+${list.length - 2}건 더보기</span>` : '';
+
+        cells.push(`
+          <button type="button"
+                  class="diary-calendar-day${isOutside ? ' is-outside' : ''}${isToday ? ' is-today' : ''}${isSelected ? ' is-selected' : ''}"
+                  data-date="${escapeHtml(dateStr)}">
+            <span class="diary-day-number">${cur.getDate()}</span>
+            ${list.length ? `<span class="diary-day-count">${list.length}건</span>` : ''}
+            <div class="diary-day-previews">${badges}${more}</div>
+            ${totalTasks ? `<span class="diary-day-status">작업 ${totalTasks}${incomplete ? ` (미완료 ${incomplete})` : ''}</span>` : ''}
+          </button>`);
+      }
+      calGrid.innerHTML = cells.join('');
+      renderDayDetails(selectedDateStr);
+    }
+
+    async function loadCalendar(filters) {
+      const all = [];
+      let p = 1;
+      let totalPages = 1;
+      try {
+        do {
+          const q = new URLSearchParams(filters);
+          q.set('page', p);
+          const res = await request('/page?' + q);
+          if (Array.isArray(res.items)) all.push(...res.items);
+          totalPages = res.totalPages || 1;
+          p++;
+        } while (p <= totalPages && p <= 10);
+        calendarItems = all;
+        const totalEl = document.getElementById('diaryTotal');
+        if (totalEl) totalEl.textContent = all.length;
+        if (all.length && !selectedDateStr) {
+          const latest = all[0].workedAt?.slice(0, 10);
+          if (latest) {
+            const [yy, mm] = latest.split('-').map(Number);
+            calendarMonth = new Date(yy, mm - 1, 1);
+            selectedDateStr = latest;
+          }
+        }
+        renderCalendar();
+      } catch (failure) {
+        notify(failure.message);
+      }
+    }
+
+    function switchView(mode) {
+      currentMode = mode;
+      const isCal = mode === 'calendar';
+      if (viewListBtn) viewListBtn.setAttribute('aria-pressed', String(!isCal));
+      if (viewCalendarBtn) viewCalendarBtn.setAttribute('aria-pressed', String(isCal));
+      if (tableWrap) tableWrap.hidden = isCal;
+      if (pagination) pagination.hidden = isCal;
+      if (calendarView) calendarView.hidden = !isCal;
+      if (isCal) {
+        loadCalendar(buildFilterQuery(form));
+      } else {
+        loadList(buildFilterQuery(form));
+      }
+    }
+
+    if (viewListBtn) viewListBtn.addEventListener('click', () => switchView('list'));
+    if (viewCalendarBtn) viewCalendarBtn.addEventListener('click', () => switchView('calendar'));
+
+    if (calGrid) {
+      calGrid.addEventListener('click', event => {
+        const cell = event.target.closest('.diary-calendar-day');
+        if (!cell) return;
+        const dateStr = cell.dataset.date;
+        calGrid.querySelectorAll('.diary-calendar-day.is-selected').forEach(el => el.classList.remove('is-selected'));
+        cell.classList.add('is-selected');
+        renderDayDetails(dateStr);
+      });
+    }
+
+    const calPrevMonth = document.getElementById('calPrevMonth');
+    const calNextMonth = document.getElementById('calNextMonth');
+    const calTodayBtn = document.getElementById('calTodayBtn');
+    if (calPrevMonth) {
+      calPrevMonth.addEventListener('click', () => {
+        calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1);
+        renderCalendar();
+      });
+    }
+    if (calNextMonth) {
+      calNextMonth.addEventListener('click', () => {
+        calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1);
+        renderCalendar();
+      });
+    }
+    if (calTodayBtn) {
+      calTodayBtn.addEventListener('click', () => {
+        const now = new Date();
+        calendarMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+        selectedDateStr = toIsoDate(now);
+        renderCalendar();
+      });
+    }
+
     loadList(initialQuery);
   }
 
