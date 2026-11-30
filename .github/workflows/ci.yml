@@ -94,7 +94,7 @@ jobs:
           if systemctl restart modooonsil; then
             for attempt in $(seq 1 15); do
               status=$(curl -s --max-time 2 -o /dev/null -w '%{http_code}' \
-                http://127.0.0.1/signup || true)
+                http://127.0.0.1:8881/signup || true)
               if [ "$status" = "200" ]; then
                 echo "ModooOnsil deployment succeeded"
                 exit 0
