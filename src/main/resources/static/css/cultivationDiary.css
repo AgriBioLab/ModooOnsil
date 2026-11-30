@@ -73,6 +73,11 @@
   gap: 20px;
 }
 
+#diaryTableWrap[hidden],
+.diary-calendar-layout[hidden] {
+  display: none;
+}
+
 .diary-calendar-toolbar,
 .diary-month-navigation,
 .diary-month-summary,
