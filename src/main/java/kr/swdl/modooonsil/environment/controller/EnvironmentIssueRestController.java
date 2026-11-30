@@ -18,10 +18,10 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -54,10 +54,12 @@ public class EnvironmentIssueRestController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestParam(required = false) @Positive Long planId,
             @RequestParam(required = false) String issueStatus,
-            PageRequest page
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
         Long memberId = requireMemberId(userDetails);
-        return ResponseEntity.ok(environmentIssueService.findPage(memberId, planId, issueStatus, page));
+        return ResponseEntity.ok(environmentIssueService.findPage(
+                memberId, planId, issueStatus, new PageRequest(page, size)));
     }
 
     @GetMapping("/{issueId}")
@@ -69,7 +71,7 @@ public class EnvironmentIssueRestController {
         return ResponseEntity.ok(environmentIssueService.findByMemberIdAndIssueId(memberId, issueId));
     }
 
-    @PatchMapping("/{issueId}")
+    @RequestMapping(value = "/{issueId}", method = {RequestMethod.PATCH, RequestMethod.PUT})
     public ResponseEntity<EnvironmentIssue> updateAction(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable @Positive Long issueId,

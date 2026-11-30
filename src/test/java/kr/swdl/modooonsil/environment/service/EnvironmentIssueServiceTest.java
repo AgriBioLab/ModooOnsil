@@ -141,4 +141,14 @@ class EnvironmentIssueServiceTest {
         assertThat(updated.getActionContent()).isEqualTo("보온 커튼 가동");
         assertThat(updated.getActionCompletedAt()).isNotNull();
     }
+
+    @Test
+    void 조치_완료에서_조치중으로_변경하면_완료일시가_초기화된다() {
+        environmentIssueService.updateAction(memberId, issueId, "조치 완료", "보온 커튼 가동");
+        EnvironmentIssue reopened = environmentIssueService.updateAction(memberId, issueId, "조치중", "추가 온도 점검 중");
+
+        assertThat(reopened.getIssueStatus()).isEqualTo("조치중");
+        assertThat(reopened.getActionContent()).isEqualTo("추가 온도 점검 중");
+        assertThat(reopened.getActionCompletedAt()).isNull();
+    }
 }
