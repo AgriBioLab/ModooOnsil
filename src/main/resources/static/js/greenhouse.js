@@ -26,6 +26,8 @@
     ].join('');
   }
 
+  const DEFAULT_GREENHOUSE_IMAGE = '/img/gh-a.jpg';
+
   function renderGreenhouseCard(house) {
     const id = house.greenhouseId;
     const detailHref = id != null ? `/greenhouses/${encodeURIComponent(id)}` : '#';
@@ -36,10 +38,9 @@
     const count = house.buildingCount ?? house.houseCount;
     const area = house.registeredArea;
     const imageUrl = house.greenhouseImageUrl || house.imageUrl || '';
+    const resolvedImage = imageUrl || DEFAULT_GREENHOUSE_IMAGE;
 
-    const mediaHtml = imageUrl
-      ? `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(name)} 사진">`
-      : '<div class="gh-card-placeholder"><span>등록된 사진 없음</span></div>';
+    const mediaHtml = `<img src="${escapeHtml(resolvedImage)}" alt="${escapeHtml(name)} 사진" onerror="this.onerror=null;this.src='${DEFAULT_GREENHOUSE_IMAGE}'">`;
 
     const typeBadge = type
       ? `<span class="krds-badge bg-light-success">${escapeHtml(type)}</span>`
