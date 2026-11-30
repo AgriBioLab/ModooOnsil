@@ -26,7 +26,7 @@
     ].join('');
   }
 
-  const DEFAULT_GREENHOUSE_IMAGE = '/img/gh-a.jpg';
+  const DEFAULT_GREENHOUSE_IMAGE = '/img/gh-default.svg';
 
   function renderGreenhouseCard(house) {
     const id = house.greenhouseId;

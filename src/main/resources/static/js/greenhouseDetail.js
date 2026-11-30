@@ -54,7 +54,7 @@
       }
     }
 
-    const DEFAULT_GREENHOUSE_IMAGE = '/img/gh-a.jpg';
+    const DEFAULT_GREENHOUSE_IMAGE = '/img/gh-default.svg';
     const layout = document.getElementById('ghDetailLayout');
     const photoBox = document.getElementById('ghPhotoBox');
     const photo = document.getElementById('ghDetailPhoto');
