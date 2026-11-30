@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.swdl.modooonsil.environment.repository.EnvironmentIssueRepository">
+
+    <sql id="selectIssueColumns">
+        gi.issue_id,
+        gi.plan_id,
+        gi.issue_type,
+        gi.issue_message,
+        gi.occurred_at,
+        gi.issue_status,
+        gi.issue_value,
+        gi.action_content,
+        gi.action_completed_at,
+        gi.updated_at,
+        gi.deleted_at,
+        cp.plan_name,
+        gh.greenhouse_id,
+        gh.greenhouse_name,
+        c.crop_name,
+        c.variety_name
+    </sql>
+
+    <sql id="fromIssueJoined">
+        FROM greenhouse_issue gi
+        INNER JOIN cultivation_plan cp
+            ON gi.plan_id = cp.plan_id
+           AND cp.deleted_at IS NULL
+        INNER JOIN greenhouse gh
+            ON cp.greenhouse_id = gh.greenhouse_id
+           AND gh.deleted_at IS NULL
+        LEFT JOIN crop_stage_standard css
+            ON cp.standard_id = css.standard_id
+        LEFT JOIN crop c
+            ON css.crop_id = c.crop_id
+           AND c.deleted_at IS NULL
+    </sql>
+
+    <select id="findAll" resultType="kr.swdl.modooonsil.environment.domain.EnvironmentIssue" parameterType="map">
+        SELECT
+        <include refid="selectIssueColumns"/>
+        <include refid="fromIssueJoined"/>
+        WHERE cp.member_id = #{memberId}
+          AND gi.deleted_at IS NULL
+        <if test="planId != null">
+            AND gi.plan_id = #{planId}
+        </if>
+        <if test="issueStatus != null and issueStatus != '' and issueStatus != 'all'">
+            AND gi.issue_status = #{issueStatus}
+        </if>
+        ORDER BY gi.occurred_at DESC, gi.issue_id DESC
+    </select>
+
+    <select id="findByMemberIdAndIssueId" resultType="kr.swdl.modooonsil.environment.domain.EnvironmentIssue" parameterType="map">
+        SELECT
+        <include refid="selectIssueColumns"/>
+        <include refid="fromIssueJoined"/>
+        WHERE cp.member_id = #{memberId}
+          AND gi.issue_id = #{issueId}
+          AND gi.deleted_at IS NULL
+    </select>
+
+    <update id="updateAction" parameterType="map">
+        UPDATE greenhouse_issue
+        SET issue_status = #{issueStatus},
+            action_content = #{actionContent},
+            action_completed_at = #{actionCompletedAt},
+            updated_at = NOW()
+        WHERE issue_id = #{issueId}
+          AND deleted_at IS NULL
+    </update>
+
+</mapper>

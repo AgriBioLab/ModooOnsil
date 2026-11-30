@@ -368,6 +368,25 @@
   margin-top: 12px;
 }
 
+.env-issue-action-panel[hidden] {
+  display: none;
+}
+
+.issue-action-summary {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--bg-soft, #f7f9f8);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.issue-action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .env-history-panel [hidden] {
   display: none;
 }
