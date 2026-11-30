@@ -57,17 +57,26 @@
   const formatAt = value => (value ? String(value).replace('T', ' ').slice(0, 16) : '-');
   const shortMetricLabel = label => (label || '').replace('온실 내부 ', '').replace(' 측정값', '');
 
-  async function fetchJson(url) {
-    const res = await fetch(url, { headers: { Accept: 'application/json' } });
+  async function fetchJson(url, options = {}) {
+    const res = await fetch(url, {
+      ...options,
+      headers: { Accept: 'application/json', ...(options.headers || {}) }
+    });
     if (res.status === 401) {
       location.replace('/login');
       return { ok: false, status: 401, data: null };
     }
-    if (!res.ok) {
-      return { ok: false, status: res.status, data: null };
-    }
     const text = await res.text();
-    return { ok: true, status: res.status, data: text ? JSON.parse(text) : null };
+    let data = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = null;
+    }
+    if (!res.ok) {
+      return { ok: false, status: res.status, data, message: data?.detail || '' };
+    }
+    return { ok: true, status: res.status, data };
   }
 
   // === 2. 환경변화 화면 렌더링 ===
@@ -528,19 +537,185 @@
     }
   }
 
-  function bindFilterForm(formId, resetId, noticeMessage) {
-    const form = byId(formId);
-    const resetBtn = byId(resetId);
+  function issueBadgeClass(status) {
+    if (status === '조치 완료') return 'bg-light-success';
+    if (status === '조치중') return 'bg-light-warning';
+    return 'bg-light-danger';
+  }
 
-    if (form) {
-      form.addEventListener('submit', event => {
-        event.preventDefault();
-        notify(noticeMessage);
+  function formatIssueDateTime(value) {
+    return value ? String(value).replace('T', ' ').slice(0, 16) : '—';
+  }
+
+  function formatIssueValue(value) {
+    if (value == null || value === '') return '—';
+    const num = Number(value);
+    return Number.isFinite(num) ? num.toFixed(2).replace(/\.00$/, '') : String(value);
+  }
+
+  async function initEnvironmentIssuePage() {
+    const form = byId('issueFilters');
+    const cycleSelect = byId('ifCycle');
+    const statusSelect = byId('ifStatus');
+    const resetBtn = byId('ifReset');
+    const totalEl = byId('issueTotal');
+    const tbody = byId('issueRows');
+    const pagination = byId('issuePagination');
+    const actionPanel = byId('issueActionPanel');
+    const actionSummary = byId('issueActionSummary');
+    const actionForm = byId('issueActionForm');
+    const nextStatusSelect = byId('issueNextStatus');
+    const actionContentInput = byId('issueActionContent');
+    const actionCancelBtn = byId('issueActionCancelBtn');
+    const actionCloseBtn = byId('issueActionCloseBtn');
+
+    if (!form || !tbody) return;
+
+    let currentPage = 1;
+    let currentItems = [];
+    let activeIssueId = null;
+
+    await populateFilterOptions(null, 'ifCycle');
+
+    function closeActionPanel() {
+      activeIssueId = null;
+      if (actionPanel) actionPanel.hidden = true;
+    }
+
+    function openActionPanel(issue) {
+      if (!issue || !actionPanel) return;
+      activeIssueId = issue.issueId;
+      if (actionSummary) {
+        actionSummary.innerHTML = `
+          <div><strong>${escapeHtml(issue.issueType || '환경')}</strong> · ${escapeHtml(issue.issueMessage || '—')}</div>
+          <div>${escapeHtml(formatIssueDateTime(issue.occurredAt))} · ${escapeHtml(issue.greenhouseName || '—')} (${escapeHtml(issue.planName || '작기계획')})</div>
+        `;
+      }
+      if (nextStatusSelect) nextStatusSelect.value = issue.issueStatus || '발생';
+      if (actionContentInput) actionContentInput.value = issue.actionContent || '';
+      actionPanel.hidden = false;
+      actionPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function buildQuery(page) {
+      const query = new URLSearchParams();
+      if (cycleSelect?.value) query.set('planId', cycleSelect.value);
+      if (statusSelect?.value && statusSelect.value !== 'all') query.set('issueStatus', statusSelect.value);
+      query.set('page', String(page));
+      query.set('size', '10');
+      return query;
+    }
+
+    function renderIssueRows(items) {
+      currentItems = items || [];
+      if (!currentItems.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty">조회된 환경 이슈가 없습니다.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = currentItems
+        .map(issue => {
+          const status = issue.issueStatus || '발생';
+          return `
+            <tr>
+              <td class="col-date">${escapeHtml(formatIssueDateTime(issue.occurredAt))}</td>
+              <td>${escapeHtml(issue.greenhouseName || '—')} · ${escapeHtml(issue.planName || '—')}</td>
+              <td class="col-type">${escapeHtml(issue.issueType || '—')}</td>
+              <td class="tnum col-val">${escapeHtml(formatIssueValue(issue.issueValue))}</td>
+              <td>${escapeHtml(issue.issueMessage || '—')}</td>
+              <td class="col-status"><span class="krds-badge ${issueBadgeClass(status)}">${escapeHtml(status)}</span></td>
+              <td class="col-status">
+                <button type="button" class="btn xs" data-issue-manage="${escapeHtml(String(issue.issueId))}">조치</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    async function loadIssues(page = 1) {
+      currentPage = page;
+      const res = await fetchJson('/api/environment-issues/page?' + buildQuery(page).toString());
+      if (!res.ok || !res.data) {
+        if (totalEl) totalEl.textContent = '0';
+        renderPagination(pagination, 1, 0);
+        tbody.innerHTML = `<tr><td colspan="7" class="empty" role="alert">${escapeHtml(res.message || '환경 이슈를 불러오지 못했습니다.')}</td></tr>`;
+        return;
+      }
+
+      const result = res.data;
+      if (result.totalPages && page > result.totalPages) {
+        return loadIssues(result.totalPages);
+      }
+      if (totalEl) totalEl.textContent = String(result.total ?? 0);
+      renderIssueRows(result.items);
+      renderPagination(pagination, result.page, result.totalPages, next => loadIssues(next));
+    }
+
+    tbody.addEventListener('click', event => {
+      const btn = event.target.closest('[data-issue-manage]');
+      if (!btn) return;
+      const id = Number(btn.dataset.issueManage);
+      const found = currentItems.find(item => Number(item.issueId) === id);
+      if (found) openActionPanel(found);
+    });
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      closeActionPanel();
+      loadIssues(1);
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        form.reset();
+        closeActionPanel();
+        loadIssues(1);
       });
     }
 
-    if (resetBtn && form) {
-      resetBtn.addEventListener('click', () => form.reset());
+    if (actionCancelBtn) actionCancelBtn.addEventListener('click', closeActionPanel);
+    if (actionCloseBtn) actionCloseBtn.addEventListener('click', closeActionPanel);
+
+    if (actionForm) {
+      actionForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!activeIssueId) return;
+
+        const payload = {
+          issueStatus: nextStatusSelect?.value || '발생',
+          actionContent: actionContentInput?.value || ''
+        };
+        const res = await fetchJson(`/api/environment-issues/${encodeURIComponent(activeIssueId)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          notify(res.message || '환경 이슈 조치 저장에 실패했습니다.');
+          return;
+        }
+
+        notify('환경 이슈 조치 내역을 저장했습니다.');
+        closeActionPanel();
+        await loadIssues(currentPage);
+      });
+    }
+
+    await loadIssues(1);
+
+    const requestedIssueId = Number(new URLSearchParams(location.search).get('issueId'));
+    if (requestedIssueId) {
+      const inPage = currentItems.find(item => Number(item.issueId) === requestedIssueId);
+      if (inPage) {
+        openActionPanel(inPage);
+      } else {
+        const detailRes = await fetchJson(`/api/environment-issues/${encodeURIComponent(requestedIssueId)}`);
+        if (detailRes.ok && detailRes.data) {
+          openActionPanel(detailRes.data);
+        }
+      }
     }
   }
 
@@ -562,8 +737,7 @@
     const page = document.body?.dataset?.page;
     if (page === 'issue-list') {
       setCurrentMenu('issue-list');
-      bindFilterForm('issueFilters', 'ifReset', '환경 이슈 조회는 서버 연동 후 동작합니다.');
-      await populateFilterOptions('ifHouse', 'ifCycle');
+      await initEnvironmentIssuePage();
       return;
     }
 

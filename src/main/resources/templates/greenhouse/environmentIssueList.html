@@ -23,7 +23,6 @@
             <span id="crumb">온실 / 온실 환경 이슈 / 목록</span>
           </nav>
 
-          <!-- TODO: EnvironmentIssueController / Thymeleaf 연결 시 이슈 목록·필터·페이징 데이터를 Model로 바인딩 -->
           <div class="page-content" id="main" tabindex="-1">
             <div id="issueListView">
 
@@ -38,14 +37,14 @@
                 <form class="list-filter-strip" id="issueFilters">
                   <label class="list-ctrl-field" for="ifCycle">
                     <span>작기계획</span>
-                    <select class="ctrl" id="ifCycle" name="cycle">
-                      <option value="all">전체 작기계획</option>
+                    <select class="ctrl" id="ifCycle" name="planId">
+                      <option value="">전체 작기계획</option>
                     </select>
                   </label>
 
                   <label class="list-ctrl-field" for="ifStatus">
                     <span>조치 상태</span>
-                    <select class="ctrl" id="ifStatus" name="status">
+                    <select class="ctrl" id="ifStatus" name="issueStatus">
                       <option value="all">전체 상태</option>
                       <option value="발생">발생</option>
                       <option value="조치중">조치중</option>
@@ -53,36 +52,70 @@
                     </select>
                   </label>
 
-                  <div class="list-ctrl-actions">
-                    <button type="submit" class="btn main">검색</button>
-                    <button type="button" class="btn" id="ifReset">초기화</button>
+                  <div class="list-filter-actions">
+                    <button type="button" class="btn list-reset-btn" id="ifReset">초기화</button>
+                    <button type="submit" class="btn main list-search-btn">검색</button>
                   </div>
                 </form>
 
                 <!-- 목록 요약 -->
                 <div class="list-summary-bar">
-                  <span class="list-total-count">총 <span class="list-count-value">0</span>건</span>
+                  <span class="list-total-count" aria-live="polite">총 <span class="list-count-value" id="issueTotal">0</span>건</span>
                 </div>
 
                 <!-- 목록 테이블 -->
                 <div class="tablewrap">
-                  <table class="data-table module-table">
+                  <table class="data-table issue-table">
                     <caption class="sr-only">온실 환경 이슈 목록</caption>
                     <thead>
                       <tr>
-                        <th scope="col">발생 일시</th>
+                        <th class="col-date" scope="col">발생 일시</th>
                         <th scope="col">온실 · 작기</th>
-                        <th scope="col">이슈 유형</th>
+                        <th class="col-type" scope="col">이슈 유형</th>
+                        <th class="tnum col-val" scope="col">측정값</th>
                         <th scope="col">이슈 내용</th>
-                        <th scope="col">상태</th>
+                        <th class="col-status" scope="col">상태</th>
+                        <th class="col-status" scope="col">조치</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="issueRows">
                       <tr>
-                        <td colspan="5" class="empty">등록된 환경 이슈가 없습니다. (서버 API 연동 대기)</td>
+                        <td colspan="7" class="empty">이슈 목록을 불러오는 중입니다.</td>
                       </tr>
                     </tbody>
                   </table>
+                </div>
+
+                <nav id="issuePagination" class="pagination list-foot" aria-label="온실 환경 이슈 목록 페이지" hidden></nav>
+              </section>
+
+              <!-- 조치 상태 · 내용 관리 패널 -->
+              <section class="panel env-issue-action-panel" id="issueActionPanel" aria-label="환경 이슈 조치 관리" hidden>
+                <div class="panel-head">
+                  <p class="panel-title">환경 이슈 조치 관리</p>
+                  <button type="button" class="btn xs" id="issueActionCloseBtn">닫기</button>
+                </div>
+                <div class="panel-body">
+                  <div class="issue-action-summary" id="issueActionSummary"></div>
+                  <form class="issue-action-form" id="issueActionForm">
+                    <div class="field">
+                      <label for="issueNextStatus">조치 상태</label>
+                      <select class="ctrl" id="issueNextStatus" name="issueStatus" required>
+                        <option value="발생">발생</option>
+                        <option value="조치중">조치중</option>
+                        <option value="조치 완료">조치 완료</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="issueActionContent">조치 내용</label>
+                      <textarea class="ctrl" id="issueActionContent" name="actionContent" rows="3"
+                                placeholder="조치 내역 또는 점검 메모를 입력하세요."></textarea>
+                    </div>
+                    <div class="issue-action-buttons">
+                      <button type="button" class="btn" id="issueActionCancelBtn">취소</button>
+                      <button type="submit" class="btn main" id="issueActionSaveBtn">저장</button>
+                    </div>
+                  </form>
                 </div>
               </section>
 

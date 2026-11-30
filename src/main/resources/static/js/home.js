@@ -13,7 +13,7 @@
   } = window.ModooCommon;
 
   const PAGE_ROUTES = {
-    'issue-list': '/preparing.html?page=issue',
+    'issue-list': '/greenhouses/environment-issues',
     'cycle-list': '/cultivation-plans',
     'gh-list': '/greenhouses',
     'env-list': '/greenhouses/environments',
@@ -29,7 +29,7 @@
       return;
     }
     if (target === 'issue-detail' && id) {
-      location.href = '/preparing.html?page=issue';
+      location.href = `/greenhouses/environment-issues?issueId=${encodeURIComponent(id)}`;
       return;
     }
     if (target === 'detail' && id) {
@@ -167,11 +167,58 @@
     bindHomeEvents(listEl);
   }
 
+  function issueStatusBadgeClass(status) {
+    if (status === '조치 완료') return 'bg-light-success';
+    if (status === '조치중') return 'bg-light-warning';
+    return 'bg-light-danger';
+  }
+
+  function renderIssuesSummary(issues) {
+    const unresolved = issues.filter(issue => issue.issueStatus !== '조치 완료');
+    setText('homeUnresolvedIssueCount', `${unresolved.length}건`);
+    setText('homeTotalIssueSub', `전체 이력 ${issues.length}건`);
+
+    const listEl = document.getElementById('homeIssueList');
+    if (!listEl) return;
+
+    const preview = unresolved.length ? unresolved : issues;
+    if (!preview.length) {
+      listEl.innerHTML = '<p class="empty home-empty-feed">현재 조치가 필요한 환경 이슈가 없습니다.</p>';
+      return;
+    }
+
+    listEl.innerHTML = preview
+      .slice(0, 5)
+      .map(issue => {
+        const occurred = String(issue.occurredAt || '').replace('T', ' ').slice(0, 16) || '—';
+        const status = issue.issueStatus || '발생';
+        return `
+          <button type="button" class="home-feed-item" data-home-issue="${escapeHtml(String(issue.issueId))}">
+            <div class="home-feed-main">
+              <span class="home-feed-title">
+                ${escapeHtml(issue.issueType || '환경')} · ${escapeHtml(issue.issueMessage || '이상 감지')}
+              </span>
+              <span class="home-feed-sub">
+                ${escapeHtml(occurred)} · ${escapeHtml(issue.greenhouseName || '—')} · ${escapeHtml(issue.planName || '작기계획')}
+              </span>
+            </div>
+            <div class="home-feed-right">
+              <span class="krds-badge ${issueStatusBadgeClass(status)}">${escapeHtml(status)}</span>
+            </div>
+          </button>
+        `;
+      })
+      .join('');
+
+    bindHomeEvents(listEl);
+  }
+
   async function loadDashboardData() {
-    const [housesRes, plansRes, diariesRes] = await Promise.allSettled([
+    const [housesRes, plansRes, diariesRes, issuesRes] = await Promise.allSettled([
       fetchJson('/api/greenhouses'),
       fetchJson('/api/cultivation-plans'),
-      fetchJson('/api/cultivation-diaries')
+      fetchJson('/api/cultivation-diaries'),
+      fetchJson('/api/environment-issues')
     ]);
 
     if (housesRes.status === 'fulfilled' && Array.isArray(housesRes.value)) {
@@ -182,6 +229,9 @@
     }
     if (diariesRes.status === 'fulfilled' && Array.isArray(diariesRes.value)) {
       renderDiariesSummary(diariesRes.value);
+    }
+    if (issuesRes.status === 'fulfilled' && Array.isArray(issuesRes.value)) {
+      renderIssuesSummary(issuesRes.value);
     }
   }
 
