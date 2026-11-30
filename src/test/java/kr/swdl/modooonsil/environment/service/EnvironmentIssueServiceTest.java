@@ -113,6 +113,9 @@ class EnvironmentIssueServiceTest {
         assertThat(page.getTotal()).isEqualTo(1);
         assertThat(page.getItems()).hasSize(1);
         assertThat(page.getItems().get(0).getIssueId()).isEqualTo(issueId);
+        assertThat(environmentIssueService.findAll(memberId, planId, " 발생 "))
+                .extracting(EnvironmentIssue::getIssueId).containsExactly(issueId);
+        assertThat(environmentIssueService.findByMemberIdAndIssueId(memberId, issueId).getPlanId()).isEqualTo(planId);
     }
 
     @Test
@@ -131,6 +134,23 @@ class EnvironmentIssueServiceTest {
         assertThatThrownBy(() -> environmentIssueService.updateAction(memberId, issueId, "대기", "확인"))
                 .isInstanceOf(ResponseStatusException.class)
                 .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
+    }
+
+    @Test
+    void 존재하지_않는_이슈를_수정하면_404_오류를_반환한다() {
+        assertThatThrownBy(() -> environmentIssueService.updateAction(memberId, -1L, "조치중", "확인"))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode())
+                        .isEqualTo(HttpStatus.NOT_FOUND));
+    }
+
+    @Test
+    void 공백뿐인_조치내용은_null로_저장한다() {
+        EnvironmentIssue updated = environmentIssueService.updateAction(memberId, issueId, "조치중", "   ");
+
+        assertThat(updated.getIssueStatus()).isEqualTo("조치중");
+        assertThat(updated.getActionContent()).isNull();
+        assertThat(updated.getActionCompletedAt()).isNull();
     }
 
     @Test

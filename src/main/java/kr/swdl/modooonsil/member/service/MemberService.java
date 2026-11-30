@@ -73,6 +73,10 @@ public class MemberService {
 
     @Transactional
     public MemberResponse requestCertification(Long memberId, String businessNumber) {
+        Member current = requireMember(memberId);
+        if (current.getCertifiedAt() != null || "인증 대기중".equals(current.getCertificationStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 신청했거나 인증된 회원입니다.");
+        }
         String number = businessNumber.strip();
         repository.requestCertification(memberId, number);
         MemberResponse member = getCurrentMember(memberId);

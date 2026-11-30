@@ -4,6 +4,9 @@ package kr.swdl.modooonsil.greenhouse.service;
 import kr.swdl.modooonsil.common.dto.PageRequest;
 import kr.swdl.modooonsil.greenhouse.domain.Greenhouse;
 import kr.swdl.modooonsil.greenhouse.repository.GreenhouseRepository;
+import kr.swdl.modooonsil.member.repository.MemberRepository;
+import kr.swdl.modooonsil.TestFixtures;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -26,28 +29,27 @@ class GreenhouseServiceTest {
     @Autowired
     GreenhouseRepository greenhouseRepository;
 
-    private final Long memberId = 940001L;
+    @Autowired
+    MemberRepository memberRepository;
 
-    private final Long greenhouseId = 940001L;
+    private Long memberId;
+    private Long otherMemberId;
+    private Long emptyMemberId;
+    private Long greenhouseId;
+
+    @BeforeEach
+    void setUp() {
+        memberId = TestFixtures.createMember(memberRepository);
+        otherMemberId = TestFixtures.createMember(memberRepository);
+        emptyMemberId = TestFixtures.createMember(memberRepository);
+        greenhouseId = TestFixtures.createGreenhouse(greenhouseRepository, memberId, "온실 서비스 테스트");
+    }
 
     /*
      * 테스트용 온실 객체 생성
      */
     private Greenhouse createGreenhouse() {
-        return Greenhouse.builder()
-                         .greenhouseId(greenhouseId)
-                         .memberId(memberId)
-                         .greenhouseName("시연 1온실 (단동·유리·수태)")
-                         .greenhouseType("단동")
-                         .coverType("유리")
-                         .buildingCount(1)
-                         .sideHeight(4.5)
-                         .width(8.0)
-                         .length(40.0)
-                         .registeredArea(320.0)
-                         .mediumType("수태")
-                         .greenhouseImageUrl("/images/greenhouses/seed-rose-01.jpg")
-                         .build();
+        return greenhouseRepository.findById(memberId, greenhouseId);
     }
 
     /*
@@ -120,7 +122,7 @@ class GreenhouseServiceTest {
     void 온실이_없는_회원의_목록은_빈_목록을_반환한다() {
 
         List<Greenhouse> result = greenhouseService.findAll(
-                940003L,
+                emptyMemberId,
                 null,
                 null,
                 null,
@@ -138,7 +140,7 @@ class GreenhouseServiceTest {
 
         assertThatThrownBy(() ->
                 greenhouseService.findAll(
-                        1L,
+                        -1L,
                         null,
                         null,
                         null,
@@ -166,8 +168,7 @@ class GreenhouseServiceTest {
         assertThat(result).isNotNull();
         assertThat(result.getGreenhouseId()).isEqualTo(greenhouseId);
         assertThat(result.getMemberId()).isEqualTo(memberId);
-        assertThat(result.getGreenhouseName())
-                .isEqualTo("시연 1온실 (단동·유리·수태)");
+        assertThat(result.getGreenhouseName()).isEqualTo(createGreenhouse().getGreenhouseName());
     }
 
     /*
@@ -177,7 +178,7 @@ class GreenhouseServiceTest {
     void 존재하지_않는_회원은_온실_상세를_조회할_수_없다() {
 
         assertThatThrownBy(() ->
-                greenhouseService.findById(1L, greenhouseId)
+                greenhouseService.findById(-1L, greenhouseId)
         )
                 .isInstanceOfSatisfying(
                         ResponseStatusException.class,
@@ -209,7 +210,7 @@ class GreenhouseServiceTest {
     void 다른_회원의_온실은_상세_조회할_수_없다() {
 
         assertThatThrownBy(() ->
-                greenhouseService.findById(940002L, greenhouseId)
+                greenhouseService.findById(otherMemberId, greenhouseId)
         )
                 .isInstanceOfSatisfying(
                         ResponseStatusException.class,
@@ -287,7 +288,7 @@ class GreenhouseServiceTest {
                                        .build();
 
         assertThatThrownBy(() ->
-                greenhouseService.addGreenhouse(1L, request)
+                greenhouseService.addGreenhouse(-1L, request)
         )
                 .isInstanceOfSatisfying(
                         ResponseStatusException.class,
@@ -395,6 +396,40 @@ class GreenhouseServiceTest {
                 );
     }
 
+    @Test
+    void 온실_유형과_사진_URL의_최대길이를_검증한다() {
+        Greenhouse longType = Greenhouse.builder()
+                .greenhouseName("유형 길이 검증")
+                .greenhouseType("가".repeat(31))
+                .build();
+        Greenhouse longImageUrl = Greenhouse.builder()
+                .greenhouseName("사진 URL 길이 검증")
+                .greenhouseImageUrl("a".repeat(501))
+                .build();
+
+        assertThatThrownBy(() -> greenhouseService.addGreenhouse(memberId, longType))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        exception -> assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
+        assertThatThrownBy(() -> greenhouseService.addGreenhouse(memberId, longImageUrl))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        exception -> assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
+    }
+
+    @Test
+    void 온실_규격은_유한한_양수여야_한다() {
+        Greenhouse invalidDimensions = Greenhouse.builder()
+                .greenhouseName("잘못된 규격")
+                .sideHeight(Double.NaN)
+                .width(Double.POSITIVE_INFINITY)
+                .length(0.0)
+                .registeredArea(-1.0)
+                .build();
+
+        assertThatThrownBy(() -> greenhouseService.addGreenhouse(memberId, invalidDimensions))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        exception -> assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
+    }
+
     /*
      * 온실 정보 수정 성공
      */
@@ -470,7 +505,7 @@ class GreenhouseServiceTest {
 
         assertThatThrownBy(() ->
                 greenhouseService.updateGreenhouse(
-                        940002L,
+                        otherMemberId,
                         greenhouseId,
                         request
                 )
@@ -593,7 +628,7 @@ class GreenhouseServiceTest {
 
         assertThatThrownBy(() ->
                 greenhouseService.deleteGreenhouseById(
-                        940002L,
+                        otherMemberId,
                         greenhouseId
                 )
         )

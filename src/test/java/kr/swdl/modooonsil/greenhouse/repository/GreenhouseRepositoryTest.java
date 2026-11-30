@@ -2,6 +2,9 @@
 package kr.swdl.modooonsil.greenhouse.repository;
 
 import kr.swdl.modooonsil.greenhouse.domain.Greenhouse;
+import kr.swdl.modooonsil.member.repository.MemberRepository;
+import kr.swdl.modooonsil.TestFixtures;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -12,25 +15,34 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest
+@Transactional
 public class GreenhouseRepositoryTest {
 
     @Autowired
     GreenhouseRepository repository;
 
-    Greenhouse greenhouse = Greenhouse.builder()
-                                      .memberId(940001L)
-                                      .greenhouseId(940002L)
-                                      .greenhouseName("시연 1온실")
-                                      .greenhouseType("단동")
-                                      .coverType("비닐")
-                                      .mediumType("코코")
-                                      .buildingCount(3)
-                                      .sideHeight(4.50)
-                                      .width(24.00)
-                                      .length(50.00)
-                                      .registeredArea(1200.00)
-                                      .mediumType("코코피트")
-                                      .build();
+    @Autowired
+    MemberRepository memberRepository;
+
+    Greenhouse greenhouse;
+
+    @BeforeEach
+    void setUp() {
+        Long memberId = TestFixtures.createMember(memberRepository);
+        greenhouse = Greenhouse.builder()
+                .memberId(memberId)
+                .greenhouseName("저장소 테스트 온실")
+                .greenhouseType("단동")
+                .coverType("비닐")
+                .mediumType("코코피트")
+                .buildingCount(3)
+                .sideHeight(4.50)
+                .width(24.00)
+                .length(50.00)
+                .registeredArea(1200.00)
+                .build();
+        repository.addGreenhouse(greenhouse);
+    }
 
     @Test
     void 온실_목록_조회_성공() {
@@ -75,14 +87,14 @@ public class GreenhouseRepositoryTest {
 
     @Test
     void 존재하지_않는_회원의_온실상세는_조회할_수_없다() {
-        assertThat(repository.findById(1L, 2L)).isNull();
+        assertThat(repository.findById(-1L, greenhouse.getGreenhouseId())).isNull();
     }
 
     @Test
     @Transactional
     void 온실_정보_등록() {
         Greenhouse newGreenhouse = Greenhouse.builder()
-                                             .memberId(940001L)
+                                             .memberId(greenhouse.getMemberId())
                                              .greenhouseName("등록 테스트 2온실")
                                              .greenhouseType("단동")
                                              .coverType("유리")
@@ -163,7 +175,7 @@ public class GreenhouseRepositoryTest {
     void 다른_회원의_온실은_수정할_수_없다() {
         Long ownerId = greenhouse.getMemberId();
         Long greenhouseId = greenhouse.getGreenhouseId();
-        Long otherMemberId = 940002L;
+        Long otherMemberId = -1L;
 
         Greenhouse original = repository.findById(ownerId, greenhouseId);
 
@@ -215,7 +227,7 @@ public class GreenhouseRepositoryTest {
     void 다른_회원은_온실을_논리_삭제할_수_없다() {
         Long ownerId = greenhouse.getMemberId();
         Long greenhouseId = greenhouse.getGreenhouseId();
-        Long otherMemberId = 940002L;
+        Long otherMemberId = -1L;
 
         repository.deleteGreenhouseById(otherMemberId, greenhouseId);
 

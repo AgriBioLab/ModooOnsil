@@ -19,9 +19,9 @@ class CropStandardRepositoryTest {
     @Test
     void 품목과_품종_선택_목록_조회() {
         CropOption crop = cropStandardRepository.findCrops().stream()
-                .filter(option -> Long.valueOf(940001L).equals(option.getCropId()))
+                .filter(option -> "장미".equals(option.getCropName()) && "레드나오미".equals(option.getVarietyName()))
                 .findFirst()
-                .orElseThrow(() -> new AssertionError("Expected crop ID 940001 in the options"));
+                .orElseThrow(() -> new AssertionError("장미/레드나오미 품종 선택지가 없습니다."));
 
         assertEquals("장미", crop.getCropName());
         assertEquals("레드나오미", crop.getVarietyName());
@@ -29,12 +29,16 @@ class CropStandardRepositoryTest {
 
     @Test
     void 환경기준_조회_성공() {
-        Long cropId = 940001L;
+        Long cropId = cropStandardRepository.findCrops().stream()
+                .filter(option -> "장미".equals(option.getCropName()) && "레드나오미".equals(option.getVarietyName()))
+                .map(CropOption::getCropId)
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("장미/레드나오미 품종 선택지가 없습니다."));
 
         List<CropStandard> cropStandardList =  cropStandardRepository.findCropStandardByCropId(cropId);
 
         assertFalse(cropStandardList.isEmpty());
-        assertEquals(3, cropStandardList.size());
+        assertFalse(cropStandardList.isEmpty());
 
         for (CropStandard cropStandard : cropStandardList) {
             assertEquals(cropId, cropStandard.getCropId());

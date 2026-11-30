@@ -4,11 +4,18 @@ import kr.swdl.modooonsil.cultivation.plan.domain.vo.CultivationPlan;
 import kr.swdl.modooonsil.cultivation.plan.domain.vo.FindAllCultivationPlanVO;
 import kr.swdl.modooonsil.cultivation.plan.domain.vo.FindCultivationPlanDetailVO;
 import kr.swdl.modooonsil.cultivation.plan.domain.vo.UpdateCultivationPlan;
+import kr.swdl.modooonsil.cultivation.plan.repository.CultivationPlanRepository;
+import kr.swdl.modooonsil.common.dto.PageRequest;
+import kr.swdl.modooonsil.greenhouse.repository.GreenhouseRepository;
+import kr.swdl.modooonsil.member.repository.MemberRepository;
+import kr.swdl.modooonsil.TestFixtures;
+import org.junit.jupiter.api.BeforeEach;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -24,19 +31,46 @@ class CultivationPlanServiceTest {
     @Autowired
     CultivationPlanService planService;
 
-    private static final Long MEMBER_ID = 940001L;
+    @Autowired private CultivationPlanRepository planRepository;
+    @Autowired private MemberRepository memberRepository;
+    @Autowired private GreenhouseRepository greenhouseRepository;
+    @Autowired private JdbcTemplate jdbcTemplate;
 
-    /*
-     * 테스트용 작기 ID
-     *
-     * 940001 : 진행
-     * 940002 : 종료
-     * 940003 : 미진행
-     */
+    private Long MEMBER_ID;
+    private Long RUNNING_PLAN_ID;
+    private Long ENDED_PLAN_ID;
+    private Long WAITING_PLAN_ID;
+    private Long STARTABLE_PLAN_ID;
+    private Long EMPTY_MEMBER_ID;
+    private Long GREENHOUSE_ID;
+    private Long STANDARD_ID;
 
-    private static final Long RUNNING_PLAN_ID = 940001L;
-    private static final Long ENDED_PLAN_ID = 940002L;
-    private static final Long WAITING_PLAN_ID = 940003L;
+    @BeforeEach
+    void setUp() {
+        MEMBER_ID = TestFixtures.createMember(memberRepository);
+        EMPTY_MEMBER_ID = TestFixtures.createMember(memberRepository);
+        GREENHOUSE_ID = TestFixtures.createGreenhouse(greenhouseRepository, MEMBER_ID, "작기 서비스 테스트 온실");
+        Long endedGreenhouseId = TestFixtures.createGreenhouse(greenhouseRepository, MEMBER_ID, "작기 종료 테스트 온실");
+        Long startableGreenhouseId = TestFixtures.createGreenhouse(greenhouseRepository, MEMBER_ID, "작기 시작 테스트 온실");
+        STANDARD_ID = jdbcTemplate.queryForObject(
+                "SELECT standard_id FROM crop_stage_standard ORDER BY standard_id LIMIT 1", Long.class);
+
+        RUNNING_PLAN_ID = addPlan("진행 중 테스트 작기", GREENHOUSE_ID);
+        planService.updateCultivationPlanStart(MEMBER_ID, RUNNING_PLAN_ID);
+        ENDED_PLAN_ID = addPlan("종료 테스트 작기", endedGreenhouseId);
+        planService.updateCultivationPlanStart(MEMBER_ID, ENDED_PLAN_ID);
+        planService.updateCultivationPlanEnd(CultivationPlan.builder().memberId(MEMBER_ID)
+                .planId(ENDED_PLAN_ID).endReason("테스트 종료").build());
+        WAITING_PLAN_ID = addPlan("미진행 테스트 작기", GREENHOUSE_ID);
+        STARTABLE_PLAN_ID = addPlan("시작 가능 테스트 작기", startableGreenhouseId);
+    }
+
+    private Long addPlan(String name, Long greenhouseId) {
+        LocalDateTime start = LocalDateTime.now().withNano(0).plusDays(1);
+        return planService.addCultivationPlan(CultivationPlan.builder().memberId(MEMBER_ID)
+                .greenhouseId(greenhouseId).standardId(STANDARD_ID).planName(name)
+                .plannedStartDate(start).plannedEndDate(start.plusMonths(3)).build());
+    }
 
     /*
      * 공통 예외 상태 검증
@@ -71,7 +105,7 @@ class CultivationPlanServiceTest {
 
     @Test
     void 작기_조건_있는_목록_조회_성공() {
-        String searchPlanName = "장미";
+        String searchPlanName = "테스트 작기";
 
         FindAllCultivationPlanVO vo = FindAllCultivationPlanVO.builder()
                 .memberId(MEMBER_ID)
@@ -90,9 +124,27 @@ class CultivationPlanServiceTest {
     }
 
     @Test
+    void 작기_목록을_페이지로_나눠_조회한다() {
+        FindAllCultivationPlanVO condition = FindAllCultivationPlanVO.builder()
+                .memberId(MEMBER_ID).planName("테스트 작기").build();
+
+        var firstPage = planService.findPage(condition, new PageRequest(1, 2));
+        var secondPage = planService.findPage(condition, new PageRequest(2, 2));
+
+        assertEquals(4, firstPage.getTotal());
+        assertEquals(2, firstPage.getTotalPages());
+        assertEquals(1, firstPage.getPage());
+        assertEquals(2, firstPage.getItems().size());
+        assertEquals(2, secondPage.getPage());
+        assertEquals(2, secondPage.getItems().size());
+        assertTrue(firstPage.getItems().stream().map(FindAllCultivationPlanVO::getPlanId)
+                .noneMatch(id -> secondPage.getItems().stream().anyMatch(item -> item.getPlanId().equals(id))));
+    }
+
+    @Test
     void 작기_조건_없는_목록_조회_빈목록() {
-        // 940003 회원은 샘플 데이터에 작기가 없음
-        Long emptyMemberId = 940003L;
+        // 빈 작기를 가진 테스트 회원
+        Long emptyMemberId = EMPTY_MEMBER_ID;
 
         FindAllCultivationPlanVO vo = FindAllCultivationPlanVO.builder()
                 .memberId(emptyMemberId)
@@ -156,8 +208,8 @@ class CultivationPlanServiceTest {
 
         CultivationPlan newPlan = CultivationPlan.builder()
                 .memberId(MEMBER_ID)
-                .greenhouseId(940001L)
-                .standardId(940001L)
+                .greenhouseId(GREENHOUSE_ID)
+                .standardId(STANDARD_ID)
                 .planName("삭제 조회 테스트 작기")
                 .plannedStartDate(startDate)
                 .plannedEndDate(endDate)
@@ -208,9 +260,9 @@ class CultivationPlanServiceTest {
         LocalDateTime endDate = startDate.plusMonths(6);
 
         CultivationPlan newPlan = CultivationPlan.builder()
-                .greenhouseId(940001L)
+                .greenhouseId(GREENHOUSE_ID)
                 .memberId(MEMBER_ID)
-                .standardId(940001L)
+                .standardId(STANDARD_ID)
                 .planName(testPlanName)
                 .plannedStartDate(startDate)
                 .plannedEndDate(endDate)
@@ -241,8 +293,8 @@ class CultivationPlanServiceTest {
     void 작기_등록_MemberId미존재_예외처리() {
         CultivationPlan newPlan = CultivationPlan.builder()
                 .memberId(999999L)
-                .greenhouseId(940001L)
-                .standardId(940001L)
+                .greenhouseId(GREENHOUSE_ID)
+                .standardId(STANDARD_ID)
                 .planName("회원 없음 테스트")
                 .plannedStartDate(LocalDateTime.now())
                 .plannedEndDate(LocalDateTime.now().plusMonths(3))
@@ -257,7 +309,7 @@ class CultivationPlanServiceTest {
         CultivationPlan newPlan = CultivationPlan.builder()
                 .memberId(MEMBER_ID)
                 .greenhouseId(0L)
-                .standardId(940001L)
+                .standardId(STANDARD_ID)
                 .planName("온실 ID 테스트")
                 .plannedStartDate(LocalDateTime.now())
                 .plannedEndDate(LocalDateTime.now().plusMonths(3))
@@ -271,7 +323,7 @@ class CultivationPlanServiceTest {
         // 현재 Service는 재배 기준 ID의 양수 여부만 검증함
         CultivationPlan newPlan = CultivationPlan.builder()
                 .memberId(MEMBER_ID)
-                .greenhouseId(940001L)
+                .greenhouseId(GREENHOUSE_ID)
                 .standardId(0L)
                 .planName("재배 기준 ID 테스트")
                 .plannedStartDate(LocalDateTime.now())
@@ -285,8 +337,8 @@ class CultivationPlanServiceTest {
     void 작기_등록_시작일누락_예외처리() {
         CultivationPlan newPlan = CultivationPlan.builder()
                 .memberId(MEMBER_ID)
-                .greenhouseId(940001L)
-                .standardId(940001L)
+                .greenhouseId(GREENHOUSE_ID)
+                .standardId(STANDARD_ID)
                 .planName("시작일 누락 테스트")
                 .plannedStartDate(null)
                 .plannedEndDate(LocalDateTime.now().plusMonths(3))
@@ -299,8 +351,8 @@ class CultivationPlanServiceTest {
     void 작기_등록_종료일누락_예외처리() {
         CultivationPlan newPlan = CultivationPlan.builder()
                 .memberId(MEMBER_ID)
-                .greenhouseId(940001L)
-                .standardId(940001L)
+                .greenhouseId(GREENHOUSE_ID)
+                .standardId(STANDARD_ID)
                 .planName("종료일 누락 테스트")
                 .plannedStartDate(LocalDateTime.now())
                 .plannedEndDate(null)
@@ -315,8 +367,8 @@ class CultivationPlanServiceTest {
 
         CultivationPlan newPlan = CultivationPlan.builder()
                 .memberId(MEMBER_ID)
-                .greenhouseId(940001L)
-                .standardId(940001L)
+                .greenhouseId(GREENHOUSE_ID)
+                .standardId(STANDARD_ID)
                 .planName("날짜 오류 테스트")
                 .plannedStartDate(startDate)
                 .plannedEndDate(startDate.minusDays(1))
@@ -331,8 +383,8 @@ class CultivationPlanServiceTest {
 
         CultivationPlan newPlan = CultivationPlan.builder()
                 .memberId(MEMBER_ID)
-                .greenhouseId(940001L)
-                .standardId(940001L)
+                .greenhouseId(GREENHOUSE_ID)
+                .standardId(STANDARD_ID)
                 .planName("동일 날짜 테스트")
                 .plannedStartDate(sameDate)
                 .plannedEndDate(sameDate)
@@ -466,8 +518,8 @@ class CultivationPlanServiceTest {
 
     @Test
     void 작기_수정_시작일이종료일보다늦음_예외처리() {
-        // 샘플 데이터 940003의 종료 예정일은 2027-01-20
-        LocalDateTime invalidStartDate = LocalDateTime.of(2027, 2, 1, 0, 0);
+        LocalDateTime invalidStartDate = planService.findByMemberIdAndPlanId(MEMBER_ID, WAITING_PLAN_ID)
+                .getPlannedEndDate().plusDays(1);
 
         UpdateCultivationPlan updatePlan = UpdateCultivationPlan.builder()
                 .memberId(MEMBER_ID)
@@ -486,8 +538,8 @@ class CultivationPlanServiceTest {
     void 작기_시작_성공() {
 
         // given
-        Long memberId = 940002L;
-        Long planId = 940006L;
+        Long memberId = MEMBER_ID;
+        Long planId = STARTABLE_PLAN_ID;
 
         LocalDateTime beforeUpdate = LocalDateTime.now().minusSeconds(2);
 
@@ -504,8 +556,8 @@ class CultivationPlanServiceTest {
 
     @Test
     void 작기_시작_동일온실에_진행중인_작기_존재_예외처리() {
-        Long memberId = 940001L;
-        Long planId = 940003L;
+        Long memberId = MEMBER_ID;
+        Long planId = WAITING_PLAN_ID;
 
         assertExceptionStatus(HttpStatus.CONFLICT, () -> planService.updateCultivationPlanStart(memberId, planId));
 
