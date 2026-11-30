@@ -12,9 +12,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.UUID;
 
@@ -71,6 +73,47 @@ class MemberServiceTest {
 
         assertThat(saved.getFarmBusinessNumber()).isEqualTo("1234567890");
         assertThat(saved.getCertificationStatus()).isEqualTo("인증 대기중");
+    }
+
+    @Test
+    void 미인증_회원은_등록번호를_정리해_인증을_신청할_수_있다() {
+        Member saved = registerAndFindMember();
+
+        MemberResponse response = service.requestCertification(saved.getMemberId(), " 123-456-7890 ");
+
+        assertThat(response.getCertification()).isEqualTo("인증 대기중");
+        assertThat(response.getBusinessNumber()).isEqualTo("123-456-7890");
+        Member updated = repository.findMemberByMemberId(saved.getMemberId());
+        assertThat(updated.getCertificationStatus()).isEqualTo("인증 대기중");
+        assertThat(updated.getFarmBusinessNumber()).isEqualTo("123-456-7890");
+    }
+
+    @Test
+    void 인증_신청을_다시_요청하면_409_오류가_발생한다() {
+        Member saved = registerAndFindMember();
+        service.requestCertification(saved.getMemberId(), "1234567890");
+
+        assertThatThrownBy(() -> service.requestCertification(saved.getMemberId(), "1234567890"))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        exception -> assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
+    }
+
+    @Test
+    void 인증_대기중인_회원의_번호를_다시_변경해_신청할_수_없다() {
+        registration.setBusinessNumber("1234567890");
+        Member saved = registerAndFindMember();
+
+        assertThatThrownBy(() -> service.requestCertification(saved.getMemberId(), "9999999999"))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        exception -> assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
+        assertThat(repository.findMemberByMemberId(saved.getMemberId()).getFarmBusinessNumber())
+                .isEqualTo("1234567890");
+    }
+
+    @Test
+    void 존재하지_않는_회원은_인증을_신청할_수_없다() {
+        assertThatThrownBy(() -> service.requestCertification(MISSING_MEMBER_ID, "1234567890"))
+                .isInstanceOf(UsernameNotFoundException.class);
     }
 
     @Test
