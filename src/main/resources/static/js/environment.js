@@ -561,7 +561,7 @@
     const totalEl = byId('issueTotal');
     const tbody = byId('issueRows');
     const pagination = byId('issuePagination');
-    const actionPanel = byId('issueActionPanel');
+    const actionModal = byId('issueActionModal');
     const actionSummary = byId('issueActionSummary');
     const actionForm = byId('issueActionForm');
     const nextStatusSelect = byId('issueNextStatus');
@@ -577,13 +577,13 @@
 
     await populateFilterOptions(null, 'ifCycle');
 
-    function closeActionPanel() {
+    function closeActionModal() {
       activeIssueId = null;
-      if (actionPanel) actionPanel.hidden = true;
+      if (actionModal) actionModal.hidden = true;
     }
 
-    function openActionPanel(issue) {
-      if (!issue || !actionPanel) return;
+    function openActionModal(issue) {
+      if (!issue || !actionModal) return;
       activeIssueId = issue.issueId;
       if (actionSummary) {
         actionSummary.innerHTML = `
@@ -593,8 +593,8 @@
       }
       if (nextStatusSelect) nextStatusSelect.value = issue.issueStatus || '발생';
       if (actionContentInput) actionContentInput.value = issue.actionContent || '';
-      actionPanel.hidden = false;
-      actionPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      actionModal.hidden = false;
+      nextStatusSelect?.focus();
     }
 
     function buildQuery(page) {
@@ -657,25 +657,35 @@
       if (!btn) return;
       const id = Number(btn.dataset.issueManage);
       const found = currentItems.find(item => Number(item.issueId) === id);
-      if (found) openActionPanel(found);
+      if (found) openActionModal(found);
     });
 
     form.addEventListener('submit', event => {
       event.preventDefault();
-      closeActionPanel();
+      closeActionModal();
       loadIssues(1);
     });
 
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
         form.reset();
-        closeActionPanel();
+        closeActionModal();
         loadIssues(1);
       });
     }
 
-    if (actionCancelBtn) actionCancelBtn.addEventListener('click', closeActionPanel);
-    if (actionCloseBtn) actionCloseBtn.addEventListener('click', closeActionPanel);
+    if (actionCancelBtn) actionCancelBtn.addEventListener('click', closeActionModal);
+    if (actionCloseBtn) actionCloseBtn.addEventListener('click', closeActionModal);
+    if (actionModal) {
+      actionModal.addEventListener('click', event => {
+        if (event.target === actionModal) closeActionModal();
+      });
+    }
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && actionModal && !actionModal.hidden) {
+        closeActionModal();
+      }
+    });
 
     if (actionForm) {
       actionForm.addEventListener('submit', async event => {
@@ -698,7 +708,7 @@
         }
 
         notify('환경 이슈 조치 내역을 저장했습니다.');
-        closeActionPanel();
+        closeActionModal();
         await loadIssues(currentPage);
       });
     }
@@ -709,11 +719,11 @@
     if (requestedIssueId) {
       const inPage = currentItems.find(item => Number(item.issueId) === requestedIssueId);
       if (inPage) {
-        openActionPanel(inPage);
+        openActionModal(inPage);
       } else {
         const detailRes = await fetchJson(`/api/environment-issues/${encodeURIComponent(requestedIssueId)}`);
         if (detailRes.ok && detailRes.data) {
-          openActionPanel(detailRes.data);
+          openActionModal(detailRes.data);
         }
       }
     }
