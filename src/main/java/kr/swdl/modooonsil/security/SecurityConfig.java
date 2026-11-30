@@ -34,8 +34,8 @@ public class SecurityConfig {
                                 "/cultivation-plans/**",
                                 "/greenhouses",
                                 "/greenhouses/**",
-                                "/environmentChangeList.html",
-                                "/environmentIssueList.html")
+                                "/environments",
+                                "/environment-issues")
                         .authenticated()
                         .anyRequest().permitAll())
                 .exceptionHandling(errors -> errors.defaultAuthenticationEntryPointFor(
