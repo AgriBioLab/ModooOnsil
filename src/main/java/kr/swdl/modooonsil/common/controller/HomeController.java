@@ -11,7 +11,7 @@ public class HomeController {
     @GetMapping({"/", "/index.html"})
     public String home(@AuthenticationPrincipal CustomUserDetails user) {
         if (user == null || user.getMemberId() == null) {
-            return "redirect:/landing.html";
+            return "forward:/landing.html";
         }
         return "index";
     }

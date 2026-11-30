@@ -253,6 +253,16 @@
   position: absolute;
 }
 
+.login-form .auth-feedback {
+  min-height: 20px;
+  line-height: 20px;
+}
+
+.login-form .auth-feedback:empty {
+  position: static;
+  visibility: hidden;
+}
+
 .auth-feedback[data-state='error'] {
   color: var(--krds-light-color-text-danger);
 }

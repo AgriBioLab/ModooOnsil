@@ -129,6 +129,23 @@
   }
 
   function renderDetail(plan) {
+    const detailName = byId('planDetailName');
+    const statusBadge = byId('planStatusBadge');
+    const detailSummary = byId('planDetailSummary');
+    if (detailName) detailName.textContent = plan.planName || '—';
+    if (detailSummary) {
+      detailSummary.textContent = [plan.greenhouseName, cropLabel(plan)].filter(Boolean).join(' · ') || '—';
+    }
+    if (statusBadge) {
+      if (plan.planStatus) {
+        statusBadge.textContent = plan.planStatus;
+        statusBadge.className = `krds-badge ${plan.planStatus === '진행' ? 'bg-light-success' : plan.planStatus === '종료' ? 'bg-light-gray' : 'bg-light-warning'}`;
+      } else {
+        statusBadge.textContent = '';
+        statusBadge.className = 'krds-badge bg-light-gray hidden';
+      }
+    }
+
     const detail = byId('planDetail');
     detail.replaceChildren();
     const fields = {
@@ -154,7 +171,26 @@
 
   async function bindDetail() {
     const endForm = byId('endPlanForm');
-    const buttons = [byId('startPlan'), byId('deletePlan'), endForm.querySelector('button')];
+    const confirmBox = byId('planActionConfirm');
+    const confirmMessage = byId('planActionMessage');
+    const confirmOk = byId('planActionOk');
+    const confirmCancel = byId('planActionCancel');
+    const buttons = [byId('startPlan'), byId('deletePlan'), confirmOk, confirmCancel, endForm.querySelector('button')];
+    let pendingAction = null;
+
+    function closeConfirm() {
+      pendingAction = null;
+      confirmBox.hidden = true;
+      confirmMessage.textContent = '';
+    }
+
+    function openConfirm(action) {
+      pendingAction = action;
+      confirmMessage.textContent = action.message;
+      confirmOk.textContent = action.confirmLabel;
+      confirmBox.hidden = false;
+    }
+
     async function change(url, method, data) {
       buttons.forEach(button => { button.disabled = true; });
       showError();
@@ -164,6 +200,7 @@
           location.assign(page);
           return;
         }
+        closeConfirm();
         renderDetail(plan);
         endForm.reset();
       } catch (error) {
@@ -174,9 +211,30 @@
     }
 
     renderDetail(await request(planApi));
-    byId('startPlan').addEventListener('click', () => change(`${planApi}/start`, 'POST'));
+
+    byId('startPlan').addEventListener('click', () => {
+      openConfirm({
+        message: '이 작기계획을 시작하시겠습니까?',
+        confirmLabel: '시작 확인',
+        url: `${planApi}/start`,
+        method: 'POST'
+      });
+    });
+
     byId('deletePlan').addEventListener('click', () => {
-      if (window.confirm('이 작기계획을 삭제하시겠습니까?')) change(planApi, 'DELETE');
+      openConfirm({
+        message: '이 작기계획을 삭제하시겠습니까?',
+        confirmLabel: '삭제 확인',
+        url: planApi,
+        method: 'DELETE'
+      });
+    });
+
+    confirmCancel.addEventListener('click', closeConfirm);
+
+    confirmOk.addEventListener('click', () => {
+      if (!pendingAction) return;
+      change(pendingAction.url, pendingAction.method);
     });
     endForm.addEventListener('submit', event => {
       event.preventDefault();
