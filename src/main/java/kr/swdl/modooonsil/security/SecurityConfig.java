@@ -44,7 +44,7 @@ public class SecurityConfig {
                 .formLogin(form -> form
                         .loginPage("/login")
                         .loginProcessingUrl("/login")
-                        .defaultSuccessUrl("/cultivation-plans", false)
+                        .defaultSuccessUrl("/", false)
                         .failureUrl("/login?error")
                         .permitAll())
                 .build();
