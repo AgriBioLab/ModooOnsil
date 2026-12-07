@@ -12,6 +12,9 @@
     const toggle = $('#loginPasswordToggle');
     const feedback = $('#loginError');
 
+    if (!feedback.textContent.trim() && new URLSearchParams(location.search).has('error')) {
+      feedback.textContent = '아이디와 비밀번호를 확인하세요.';
+    }
     if (feedback.textContent.trim()) feedback.focus();
 
     toggle.addEventListener('click', () => {

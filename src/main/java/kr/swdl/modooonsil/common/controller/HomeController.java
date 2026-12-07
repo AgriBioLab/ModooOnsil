@@ -8,11 +8,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class HomeController {
 
-    @GetMapping({"/", "/index.html"})
+    @GetMapping("/")
     public String home(@AuthenticationPrincipal CustomUserDetails user) {
         if (user == null || user.getMemberId() == null) {
             return "forward:/landing.html";
         }
-        return "index";
+        return "forward:/index.html";
     }
 }

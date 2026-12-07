@@ -1,8 +1,40 @@
-<div id="diaryList" th:fragment="diaryList"
-     xmlns:th="http://www.thymeleaf.org">
+<!doctype html>
+<html lang="ko">
+
+  <head>
+    <base href="/" />
+    <title>모두의온실 | 재배일지작업</title>
+        <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
+    <link rel="stylesheet" href="/css/common.css" />
+    <script src="/js/common.js" defer></script>
+    <link rel="stylesheet" href="/css/cultivationDiary.css?v=20261120-badges" />
+    <script src="/js/date-picker.js" defer></script>
+    <script src="/js/cultivationDiary.js?v=20261126-mvc-split" defer></script>
+  </head>
+
+  <body data-page="list">
+    <div class="app">
+      <!-- 사이드바 -->
+      <div id="sidebarSlot"></div>
+
+      <div class="workarea">
+        <!-- 상단 헤더 -->
+        <div id="headerSlot"></div>
+
+        <!-- 본문 -->
+        <main>
+          <nav class="crumb" aria-label="현재 위치">
+            <span id="crumb">재배일지작업 / 목록</span>
+          </nav>
+
+          <div class="page-content" id="main" tabindex="-1">
+            <div id="diaryList">
   <div class="pagehead"><div><h1>재배일지작업 목록</h1></div></div>
   <section class="panel list-section" aria-label="재배일지작업 목록">
-    <form id="diaryFilters" class="list-filter-strip" method="get" th:action="@{/cultivation-diaries}">
+    <form id="diaryFilters" class="list-filter-strip" method="get" action="/cultivation-diaries">
       <label class="list-ctrl-field"><span>작기계획명</span>
         <select id="filterCycle" name="planName" class="ctrl">
           <option value="">전체 작기</option>
@@ -38,7 +70,7 @@
           <button type="button" id="viewListBtn" aria-pressed="true">목록</button>
           <button type="button" id="viewCalendarBtn" aria-pressed="false">달력</button>
         </div>
-        <a class="btn main xs" th:href="@{/cultivation-diaries/new}">+ 재배일지작업 등록</a>
+        <a class="btn main xs" href="/cultivation-diaries/new">+ 재배일지작업 등록</a>
       </div>
     </div>
     <div id="diaryTableWrap" class="tablewrap">
@@ -105,3 +137,14 @@
     </div>
   </section>
 </div>
+
+          </div>
+        </main>
+
+        <!-- 푸터 -->
+        <div id="footerSlot"></div>
+      </div>
+    </div>
+  </body>
+
+</html>

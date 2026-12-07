@@ -4,7 +4,17 @@
   const { ready, currentMember, showAccount, bindAccount, setCurrentMenu, renderPagination } = window.ModooCommon;
   const page = '/cultivation-plans';
   const api = '/api/cultivation-plans';
-  const { planView, planId } = document.body.dataset;
+  const editMatch = location.pathname.match(/\/cultivation-plans\/(\d+)\/edit/);
+  const detailMatch = location.pathname.match(/\/cultivation-plans\/(\d+)/);
+  const inferredView = editMatch
+    ? 'edit'
+    : detailMatch
+      ? 'detail'
+      : location.pathname.endsWith('/new')
+        ? 'create'
+        : 'list';
+  const planView = document.body.dataset.planView || inferredView;
+  const planId = document.body.dataset.planId || editMatch?.[1] || detailMatch?.[1] || '';
   const detailUrl = planId && `${page}/${planId}`;
   const planApi = planId && `${api}/${planId}`;
   const byId = id => document.getElementById(id);
@@ -336,7 +346,26 @@
       await ready;
       showAccount(member);
       bindAccount(() => location.assign('/mypage'));
-      setCurrentMenu(document.body.dataset.page);
+      const listEl = byId('planListView');
+      const detailEl = byId('planDetailView');
+      const formEl = byId('planFormView');
+      if (listEl) listEl.hidden = planView !== 'list';
+      if (detailEl) detailEl.hidden = planView !== 'detail';
+      if (formEl) formEl.hidden = planView !== 'create' && planView !== 'edit';
+      if (planView === 'detail' && planId && byId('editPlan')) {
+        byId('editPlan').href = `${page}/${encodeURIComponent(planId)}/edit`;
+      }
+      if (planView === 'create' || planView === 'edit') {
+        const heading = formEl?.querySelector('.pagehead h1');
+        if (heading) heading.textContent = planView === 'edit' ? '작기계획 수정' : '작기계획 등록';
+        const cancelBtn = formEl?.querySelector('a.btn[href="/cultivation-plans"]');
+        if (cancelBtn) {
+          cancelBtn.href = planView === 'edit' && planId ? `${page}/${encodeURIComponent(planId)}` : page;
+        }
+      }
+      const pageKey = planView === 'create' ? 'cycle-create' : 'cycle-list';
+      document.body.dataset.page = pageKey;
+      setCurrentMenu(pageKey);
       if (planView === 'list') await bindList();
       else if (planView === 'detail') await bindDetail();
       else await bindForm();

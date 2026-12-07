@@ -1,38 +1,43 @@
 <!doctype html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko">
 
   <head>
-    <base href="/" th:href="@{/}" />
-    <title th:text="${diaryView == 'edit'} ? '모두의온실 | 재배일지작업 수정' : '모두의온실 | 재배일지작업 등록'">모두의온실 | 재배일지작업</title>
-    <th:block th:replace="~{fragments/common :: headBase}"></th:block>
+    <base href="/" />
+    <title>모두의온실 | 재배일지작업</title>
+        <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
+    <link rel="stylesheet" href="/css/common.css" />
+    <script src="/js/common.js" defer></script>
     <link rel="stylesheet" href="/css/cultivationDiary.css?v=20261120-badges" />
     <script src="/js/date-picker.js" defer></script>
     <script src="/js/cultivationDiary.js?v=20261126-mvc-split" defer></script>
   </head>
 
-  <body th:attr="data-page=${diaryView},data-diary-view=${diaryView},data-diary-id=${diaryId}">
+  <body>
     <div class="app">
       <!-- 사이드바 -->
-      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+      <div id="sidebarSlot"></div>
 
       <div class="workarea">
         <!-- 상단 헤더 -->
-        <header th:replace="~{fragments/header :: header}"></header>
+        <div id="headerSlot"></div>
 
         <!-- 본문 -->
         <main>
           <nav class="crumb" aria-label="현재 위치">
-            <span id="crumb" th:text="${diaryView == 'edit'} ? '재배일지작업 / 수정' : '재배일지작업 / 등록'">재배일지작업 / 등록</span>
+            <span id="crumb">재배일지작업 / 등록</span>
           </nav>
 
           <div class="page-content" id="main" tabindex="-1">
             <!-- 상단 제목 -->
             <div class="pagehead">
               <div>
-                <h1 th:text="${diaryView == 'edit'} ? '재배일지작업 수정' : '재배일지작업 등록'">재배일지작업 등록</h1>
+                <h1>재배일지작업 등록</h1>
                 <p id="formLoadErrorMsg" class="hidden"></p>
               </div>
-              <a class="backlink hidden" id="returnList" th:href="@{/cultivation-diaries}">← 재배일지작업 목록으로</a>
+              <a class="backlink hidden" id="returnList" href="/cultivation-diaries">← 재배일지작업 목록으로</a>
             </div>
 
             <!-- 등록 / 수정 폼 -->
@@ -65,7 +70,7 @@
                 <div class="summary-detail" id="baseFields">
                   <div class="field">
                     <label for="cycleId">작기계획명 <span class="required">*</span></label>
-                    <select class="ctrl" id="cycleId" th:disabled="${diaryView == 'edit'}"></select>
+                    <select class="ctrl" id="cycleId"></select>
                   </div>
 
                   <div class="field">
@@ -121,8 +126,8 @@
                   <button class="add-btn" id="addTask" type="button">+ 작업내용 추가</button>
 
                   <div class="form-actions">
-                    <a class="btn" id="cancel" th:href="${diaryView == 'edit'} ? @{/cultivation-diaries/{id}(id=${diaryId})} : @{/cultivation-diaries}">취소</a>
-                    <button class="btn main" type="submit" th:text="${diaryView == 'edit'} ? '수정 저장' : '등록'">등록</button>
+                    <a class="btn" id="cancel" href="/cultivation-diaries">취소</a>
+                    <button class="btn main" type="submit">등록</button>
                   </div>
                 </div>
               </section>
@@ -131,11 +136,9 @@
         </main>
 
         <!-- 푸터 -->
-        <footer th:replace="~{fragments/footer :: footer}"></footer>
+        <div id="footerSlot"></div>
       </div>
     </div>
-
-    <div th:replace="~{fragments/common :: toast}"></div>
 
     <!-- 작업 카드 동적 추가용 템플릿 -->
     <template id="diaryTaskCardTemplate">

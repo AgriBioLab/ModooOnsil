@@ -1,31 +1,36 @@
 <!doctype html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko">
 
   <head>
     <title>모두의온실 | 작기계획</title>
-    <th:block th:replace="~{fragments/common :: headBase}"></th:block>
+        <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
+    <link rel="stylesheet" href="/css/common.css" />
+    <script src="/js/common.js" defer></script>
     <link rel="stylesheet" href="/css/cultivationPlan.css" />
     <script src="/js/cultivationPlan.js" defer></script>
   </head>
 
-  <body th:attr="data-plan-view=${planView},data-plan-id=${planId},data-page=${planView == 'create' ? 'cycle-create' : 'cycle-list'}">
+  <body>
     <div class="app">
       <!-- 사이드바 -->
-      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+      <div id="sidebarSlot"></div>
 
       <div class="workarea">
         <!-- 상단 헤더 -->
-        <header th:replace="~{fragments/header :: header}"></header>
+        <div id="headerSlot"></div>
 
         <!-- 본문 -->
         <main>
           <nav class="crumb" aria-label="현재 위치">
-            <a th:href="@{/cultivation-plans}">작기계획</a>
+            <a href="/cultivation-plans">작기계획</a>
           </nav>
 
           <div class="page-content" id="main" tabindex="-1">
             <p class="errorbox" id="planError" role="alert" hidden></p>
-            <div id="planListView" th:if="${planView == 'list'}">
+            <div id="planListView" hidden>
 
               <div class="pagehead">
                 <div>
@@ -84,7 +89,7 @@
                 <div class="list-summary-bar">
                   <span class="list-total-count">총 <span class="list-count-value">0</span>건</span>
                   <div class="list-summary-actions">
-                    <a class="btn main" th:href="@{/cultivation-plans/new}">+ 작기계획 등록</a>
+                    <a class="btn main" href="/cultivation-plans/new">+ 작기계획 등록</a>
                   </div>
                 </div>
 
@@ -114,7 +119,7 @@
 
             </div>
 
-            <section th:if="${planView == 'detail'}">
+            <section id="planDetailView" hidden>
               <div class="pagehead"><h1>작기계획 상세</h1></div>
 
               <section class="panel" aria-label="작기계획 상세 정보">
@@ -149,16 +154,16 @@
               <!-- 하단 액션 버튼 -->
               <div class="module-actions">
                 <div class="module-actions-left">
-                  <a class="btn" th:href="@{/cultivation-plans}">목록</a>
+                  <a class="btn" href="/cultivation-plans">목록</a>
                 </div>
-                <a class="btn" id="editPlan" th:href="@{/cultivation-plans/{id}/edit(id=${planId})}" hidden>수정</a>
+                <a class="btn" id="editPlan" href="/cultivation-plans" hidden>수정</a>
                 <button type="button" class="btn danger" id="deletePlan" hidden>삭제</button>
                 <button type="button" class="btn main" id="startPlan" hidden>시작</button>
               </div>
             </section>
 
-            <section th:if="${planView == 'create' or planView == 'edit'}">
-              <div class="pagehead"><h1 th:text="${planView == 'edit' ? '작기계획 수정' : '작기계획 등록'}"></h1></div>
+            <section id="planFormView" hidden>
+              <div class="pagehead"><h1></h1></div>
               <form id="planForm" class="panel">
                 <fieldset id="planFields" disabled>
                   <div class="list-filter-strip">
@@ -187,7 +192,7 @@
                 <div class="form-actions">
                   <a
                     class="btn"
-                    th:href="${planView == 'edit'} ? @{/cultivation-plans/{id}(id=${planId})} : @{/cultivation-plans}">
+                    href="/cultivation-plans">
                     취소
                   </a>
                   <button type="submit" class="btn main" id="savePlan" disabled>저장</button>
@@ -198,11 +203,9 @@
         </main>
 
         <!-- 푸터 -->
-        <footer th:replace="~{fragments/footer :: footer}"></footer>
+        <div id="footerSlot"></div>
       </div>
     </div>
-
-    <div th:replace="~{fragments/common :: toast}"></div>
   </body>
 
 </html>

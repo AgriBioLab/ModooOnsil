@@ -1,9 +1,14 @@
 <!doctype html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko">
 
   <head>
     <title>모두의온실 | 온실 정보</title>
-    <th:block th:replace="~{fragments/common :: headBase}"></th:block>
+        <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
+    <link rel="stylesheet" href="/css/common.css" />
+    <script src="/js/common.js" defer></script>
     <link rel="stylesheet" href="/css/greenhouse.css" />
     <script src="/js/greenhouse.js" defer></script>
   </head>
@@ -11,11 +16,11 @@
   <body data-page="gh-list">
     <div class="app">
       <!-- 사이드바 -->
-      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+      <div id="sidebarSlot"></div>
 
       <div class="workarea">
         <!-- 상단 헤더 -->
-        <header th:replace="~{fragments/header :: header}"></header>
+        <div id="headerSlot"></div>
 
         <!-- 본문 -->
         <main>
@@ -73,7 +78,7 @@
                 <div class="list-summary-bar">
                   <span class="list-total-count">총 <span class="list-count-value" id="ghTotal">0</span>건</span>
                   <div class="list-summary-actions">
-                    <a class="btn main" id="ghCreateBtn" th:href="@{/greenhouses/new}">+ 온실 등록</a>
+                    <a class="btn main" id="ghCreateBtn" href="/greenhouses/new">+ 온실 등록</a>
                   </div>
                 </div>
 
@@ -91,11 +96,9 @@
         </main>
 
         <!-- 푸터 -->
-        <footer th:replace="~{fragments/footer :: footer}"></footer>
+        <div id="footerSlot"></div>
       </div>
     </div>
-
-    <div th:replace="~{fragments/common :: toast}"></div>
   </body>
 
 </html>

@@ -148,7 +148,14 @@
     });
     setCurrentMenu('gh-list');
 
-    const greenhouseId = document.body.dataset.greenhouseId || '';
+    const greenhouseId =
+      document.body.dataset.greenhouseId ||
+      location.pathname.match(/\/greenhouses\/(\d+)/)?.[1] ||
+      '';
+    const editLink = document.getElementById('ghToEdit');
+    if (editLink && greenhouseId) {
+      editLink.href = `/greenhouses/${encodeURIComponent(greenhouseId)}/edit`;
+    }
     await loadGreenhouseDetail(greenhouseId);
 
     const deleteConfirm = document.getElementById('ghDeleteConfirm');

@@ -1,22 +1,27 @@
 <!doctype html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko">
 
   <head>
-    <base href="/" th:href="@{/}" />
+    <base href="/" />
     <title>모두의온실 | 재배일지작업 상세</title>
-    <th:block th:replace="~{fragments/common :: headBase}"></th:block>
+        <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
+    <link rel="stylesheet" href="/css/common.css" />
+    <script src="/js/common.js" defer></script>
     <link rel="stylesheet" href="/css/cultivationDiary.css?v=20261120-badges" />
     <script src="/js/cultivationDiary.js?v=20261126-mvc-split" defer></script>
   </head>
 
-  <body data-page="detail" th:attr="data-diary-view=${diaryView},data-diary-id=${diaryId}">
+  <body data-page="detail">
     <div class="app">
       <!-- 사이드바 -->
-      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+      <div id="sidebarSlot"></div>
 
       <div class="workarea">
         <!-- 상단 헤더 -->
-        <header th:replace="~{fragments/header :: header}"></header>
+        <div id="headerSlot"></div>
 
         <!-- 본문 -->
         <main>
@@ -31,7 +36,7 @@
                 <h1>재배일지작업 상세</h1>
                 <p id="detailErrorMsg" class="hidden"></p>
               </div>
-              <a class="backlink hidden" id="returnList" th:href="@{/cultivation-diaries}">← 재배일지작업 목록으로</a>
+              <a class="backlink hidden" id="returnList" href="/cultivation-diaries">← 재배일지작업 목록으로</a>
             </div>
 
             <!-- 상세 본문 -->
@@ -96,10 +101,10 @@
 
                   <div class="form-actions">
                     <div class="module-actions-left">
-                      <a class="btn" id="detailBack" th:href="@{/cultivation-diaries}">목록</a>
+                      <a class="btn" id="detailBack" href="/cultivation-diaries">목록</a>
                     </div>
                     <button type="button" class="btn" id="detailDelete">삭제</button>
-                    <a class="btn main" id="detailEdit" th:href="@{/cultivation-diaries/{id}/edit(id=${diaryId})}">수정</a>
+                    <a class="btn main" id="detailEdit" href="/cultivation-diaries">수정</a>
                   </div>
                 </div>
               </section>
@@ -108,11 +113,9 @@
         </main>
 
         <!-- 푸터 -->
-        <footer th:replace="~{fragments/footer :: footer}"></footer>
+        <div id="footerSlot"></div>
       </div>
     </div>
-
-    <div th:replace="~{fragments/common :: toast}"></div>
   </body>
 
 </html>

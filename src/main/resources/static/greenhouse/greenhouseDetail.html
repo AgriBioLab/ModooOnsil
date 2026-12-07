@@ -1,21 +1,26 @@
 <!doctype html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko">
 
   <head>
     <title>모두의온실 | 온실 정보 상세</title>
-    <th:block th:replace="~{fragments/common :: headBase}"></th:block>
+        <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
+    <link rel="stylesheet" href="/css/common.css" />
+    <script src="/js/common.js" defer></script>
     <link rel="stylesheet" href="/css/greenhouse.css" />
     <script src="/js/greenhouseDetail.js" defer></script>
   </head>
 
-  <body data-page="gh-detail" th:attr="data-greenhouse-id=${greenhouseId}">
+  <body data-page="gh-detail">
     <div class="app">
       <!-- 사이드바 -->
-      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+      <div id="sidebarSlot"></div>
 
       <div class="workarea">
         <!-- 상단 헤더 -->
-        <header th:replace="~{fragments/header :: header}"></header>
+        <div id="headerSlot"></div>
 
         <!-- 본문 -->
         <main>
@@ -91,21 +96,19 @@
               <!-- 하단 액션 버튼 -->
               <div class="module-actions">
                 <div class="module-actions-left">
-                  <a class="btn" th:href="@{/greenhouses}" id="ghToList">목록</a>
+                  <a class="btn" href="/greenhouses" id="ghToList">목록</a>
                 </div>
                 <button type="button" class="btn danger" id="ghDelete">삭제</button>
-                <a class="btn main" id="ghToEdit" th:href="@{/greenhouses/{id}/edit(id=${greenhouseId})}">수정</a>
+                <a class="btn main" id="ghToEdit" href="/greenhouses">수정</a>
               </div>
             </div>
           </div>
         </main>
 
         <!-- 푸터 -->
-        <footer th:replace="~{fragments/footer :: footer}"></footer>
+        <div id="footerSlot"></div>
       </div>
     </div>
-
-    <div th:replace="~{fragments/common :: toast}"></div>
   </body>
 
 </html>

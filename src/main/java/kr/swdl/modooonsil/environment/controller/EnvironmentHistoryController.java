@@ -11,6 +11,6 @@ public class EnvironmentHistoryController {
 
     @GetMapping({"/greenhouses/environments", "/environments"})
     public String environmentChangeList() {
-        return "greenhouse/environmentChangeList";
+        return "forward:/greenhouse/environmentChangeList.html";
     }
 }
