@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+
+  <head>
+    <title>모두의온실 | 온실 환경변화</title>
+        <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
+    <link rel="stylesheet" href="/css/common.css" />
+    <script src="/js/common.js" defer></script>
+    <link rel="stylesheet" href="/css/environment.css" />
+</script>
+    <script src="/js/date-picker.js" defer></script>
+</script>
+    <script src="/js/environment.js" defer></script>
+  </head>
+
+  <body data-page="env-list">
+    <div class="app">
+      <!-- 사이드바 -->
+      <div id="sidebarSlot"></div>
+
+      <div class="workarea">
+        <!-- 상단 헤더 -->
+        <div id="headerSlot"></div>
+
+        <!-- 본문 -->
+        <main>
+          <nav class="crumb" aria-label="현재 위치">
+            <span id="crumb">온실 / 온실 환경변화 / 목록</span>
+          </nav>
+
+          <div class="page-content" id="main" tabindex="-1">
+            <div class="pagehead"><h1>온실 환경변화 목록</h1><span class="counter" id="envCount">총 0건</span></div>
+            <section class="panel context-bar-panel" aria-label="조회 온실 및 작기 선택">
+              <div class="panel-body context-bar">
+                <div class="context-bar-fields">
+                  <div class="context-bar-select"><label for="envGh">온실명</label><select class="ctrl" id="envGh"></select></div>
+                  <div class="context-bar-select"><label for="envCycle">작기계획명</label><select class="ctrl" id="envCycle"></select></div>
+                </div>
+                <div class="context-bar-meta"><span class="bg-light-success" id="envStatus">진행</span><span id="envCrop"></span></div>
+              </div>
+            </section>
+            <div id="envLatest"></div>
+            <section class="panel env-history-panel" aria-label="온실 환경변화 이력 조회">
+              <div class="panel-head env-history-head">
+                <div class="env-inline-tabs" role="tablist" aria-label="환경변화 보기 방식">
+                  <button class="env-inline-tab" id="envTabChart" aria-selected="true" role="tab">그래프로 보기</button>
+                  <button class="env-inline-tab" id="envTabTable" aria-selected="false" role="tab">목록으로 보기</button>
+                </div>
+                <div class="env-history-controls">
+                  <label class="env-ctrl-field" id="envMetricLabel"><span>항목</span><select class="ctrl" id="envChartMetric"></select></label>
+                  <div class="env-period-filter">
+                    <label class="env-ctrl-field" for="envTrigger">측정 기간</label>
+                    <div id="envPeriod"></div>
+                    <button class="btn main env-search-btn" id="envDoFilter">검색</button>
+                  </div>
+                </div>
+              </div>
+              <div id="envChart"></div>
+              <div id="envTable" hidden>
+                <div class="tablewrap"><table class="data-table module-table env-table">
+                  <caption class="sr-only">온실 환경변화 측정 목록</caption>
+                  <thead><tr id="envColumns"><th scope="col">번호</th><th scope="col">측정일시</th></tr></thead>
+                  <tbody id="envRows"></tbody>
+                </table></div>
+                <div class="list-foot"><nav class="pagination" id="envPages" aria-label="환경변화 페이지 이동"></nav></div>
+              </div>
+            </section>
+          </div>
+        </main>
+
+        <!-- 푸터 -->
+        <div id="footerSlot"></div>
+      </div>
+    </div>
+  </body>
+
+</html>

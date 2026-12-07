@@ -1,9 +1,14 @@
 <!doctype html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko">
 
   <head>
     <title>모두의온실 | 농장 현황</title>
-    <th:block th:replace="~{fragments/common :: headBase}"></th:block>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
+    <link rel="stylesheet" href="/css/common.css" />
+    <script src="/js/common.js" defer></script>
     <link rel="stylesheet" href="/css/home.css" />
     <script src="/js/home.js" defer></script>
   </head>
@@ -11,11 +16,11 @@
   <body data-page="home">
     <div class="app">
       <!-- 사이드바 -->
-      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+      <div id="sidebarSlot"></div>
 
       <div class="workarea">
         <!-- 상단 헤더 -->
-        <header th:replace="~{fragments/header :: header}"></header>
+        <div id="headerSlot"></div>
 
         <!-- 본문 -->
         <main>
@@ -23,9 +28,7 @@
             <span id="crumb">홈 / 농장 현황</span>
           </nav>
 
-          <!-- TODO: HomeController / Thymeleaf 연결 시 대시보드 요약 데이터를 Model로 바인딩 -->
           <div class="page-content" id="main" tabindex="-1">
-
             <!-- 상단 제목 및 빠른 이동 -->
             <div class="pagehead">
               <div>
@@ -102,16 +105,13 @@
                 </div>
               </div>
             </div>
-
           </div>
         </main>
 
         <!-- 푸터 -->
-        <footer th:replace="~{fragments/footer :: footer}"></footer>
+        <div id="footerSlot"></div>
       </div>
     </div>
-
-    <div th:replace="~{fragments/common :: toast}"></div>
   </body>
 
 </html>

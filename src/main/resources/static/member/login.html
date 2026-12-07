@@ -1,8 +1,13 @@
 <!doctype html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko">
 <head>
   <title>모두의온실 | 로그인</title>
-  <th:block th:replace="~{fragments/common :: headBase}"></th:block>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
+  <link rel="stylesheet" href="/css/common.css" />
+  <script src="/js/common.js" defer></script>
   <link rel="stylesheet" href="/css/auth.css" />
   <script src="/js/auth.js" defer></script>
 </head>
@@ -17,7 +22,7 @@
       </span>
     </a>
     <h1 id="loginTitle">로그인</h1>
-    <form id="loginForm" class="login-form" method="post" th:action="@{/login}">
+    <form id="loginForm" class="login-form" method="post" action="/login">
       <div class="form-group">
         <label class="form-label" for="loginUsername">아이디</label>
         <input id="loginUsername" name="username" class="krds-input medium" type="text" maxlength="20" autocomplete="username" required>
@@ -29,16 +34,15 @@
           <button type="button" class="krds-btn medium secondary" id="loginPasswordToggle" aria-controls="loginPassword">비밀번호 보기</button>
         </div>
       </div>
-      <p id="loginError" class="auth-feedback" role="alert" data-state="error" tabindex="-1" th:text="${param.error != null ? '아이디와 비밀번호를 확인하세요.' : ''}"></p>
+      <p id="loginError" class="auth-feedback" role="alert" data-state="error" tabindex="-1"></p>
       <button type="submit" class="krds-btn medium primary">로그인</button>
       <div class="auth-links">
         <span>처음이신가요?</span>
-        <a th:href="@{/signup}">회원가입</a>
+        <a href="/signup">회원가입</a>
       </div>
     </form>
   </section>
 </main>
-<footer th:replace="~{fragments/footer :: footer}"></footer>
-<div th:replace="~{fragments/common :: toast}"></div>
+<div id="footerSlot"></div>
 </body>
 </html>

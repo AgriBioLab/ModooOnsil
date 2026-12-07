@@ -190,9 +190,22 @@
       location.href = '/mypage';
     });
 
-    const view = document.body.dataset.greenhouseView || 'create';
+    const editMatch = location.pathname.match(/\/greenhouses\/(\d+)\/edit/);
+    const view = document.body.dataset.greenhouseView || (editMatch ? 'edit' : 'create');
     const isEdit = view === 'edit';
-    const greenhouseId = document.body.dataset.greenhouseId || '';
+    const greenhouseId = document.body.dataset.greenhouseId || editMatch?.[1] || '';
+    document.body.dataset.page = isEdit ? 'gh-edit' : 'gh-create';
+    document.title = isEdit ? '모두의온실 | 온실 정보 수정' : '모두의온실 | 온실 정보 등록';
+    const crumb = document.getElementById('crumb');
+    if (crumb) crumb.textContent = isEdit ? '온실 / 온실 정보 / 수정' : '온실 / 온실 정보 / 등록';
+    const heading = document.querySelector('.pagehead h1');
+    if (heading) heading.textContent = isEdit ? '온실 정보 수정' : '온실 정보 등록';
+    const cancelBtn = document.getElementById('ghCancel');
+    if (cancelBtn) {
+      cancelBtn.href = isEdit && greenhouseId ? `/greenhouses/${encodeURIComponent(greenhouseId)}` : '/greenhouses';
+    }
+    const saveBtn = document.getElementById('ghSave');
+    if (saveBtn) saveBtn.textContent = isEdit ? '수정 저장' : '등록';
     setCurrentMenu(isEdit ? 'gh-list' : 'gh-create');
 
     if (isEdit) {

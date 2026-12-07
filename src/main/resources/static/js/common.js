@@ -151,7 +151,36 @@
 
   ensureSkipLink();
 
-  const ready = Promise.resolve().then(() => {
+  async function loadLayoutFragments() {
+    const slots = [
+      { id: 'sidebarSlot', url: '/fragments/sidebar.html' },
+      { id: 'headerSlot', url: '/fragments/header.html' },
+      { id: 'footerSlot', url: '/fragments/footer.html' }
+    ];
+    await Promise.all(
+      slots.map(async ({ id, url }) => {
+        const slot = document.getElementById(id);
+        if (!slot) return;
+        try {
+          const response = await fetch(url);
+          if (!response.ok) return;
+          slot.outerHTML = await response.text();
+        } catch {
+          // Ignore fragment fetch errors in isolated tests
+        }
+      })
+    );
+    if (!document.getElementById('toast')) {
+      const toast = document.createElement('div');
+      toast.className = 'notice-toast hidden';
+      toast.id = 'toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
+    }
+  }
+
+  const ready = loadLayoutFragments().then(() => {
     initMobileDrawer();
   });
 

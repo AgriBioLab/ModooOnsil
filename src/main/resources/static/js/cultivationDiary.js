@@ -943,17 +943,43 @@
       location.href = '/mypage';
     });
 
-    const view = document.body.dataset.diaryView || document.body.dataset.page || 'list';
-    const diaryId = document.body.dataset.diaryId || '';
+    const editMatch = location.pathname.match(/\/cultivation-diaries\/(\d+)\/edit/);
+    const detailMatch = location.pathname.match(/\/cultivation-diaries\/(\d+)/);
+    const inferredView = editMatch
+      ? 'edit'
+      : detailMatch
+        ? 'detail'
+        : location.pathname.endsWith('/new')
+          ? 'create'
+          : 'list';
+    const view = document.body.dataset.diaryView || document.body.dataset.page || inferredView;
+    const diaryId = document.body.dataset.diaryId || editMatch?.[1] || detailMatch?.[1] || '';
 
     setCurrentMenu(view === 'create' ? 'create' : 'list');
 
     if (view === 'detail') {
+      const detailEdit = document.getElementById('detailEdit');
+      if (detailEdit && diaryId) detailEdit.href = `/cultivation-diaries/${encodeURIComponent(diaryId)}/edit`;
       await initDetailPage(diaryId);
       return;
     }
     if (view === 'create' || view === 'edit') {
-      await initFormPage(view === 'edit', diaryId);
+      const isEdit = view === 'edit';
+      document.body.dataset.page = view;
+      document.title = isEdit ? '모두의온실 | 재배일지작업 수정' : '모두의온실 | 재배일지작업 등록';
+      const crumb = document.getElementById('crumb');
+      if (crumb) crumb.textContent = isEdit ? '재배일지작업 / 수정' : '재배일지작업 / 등록';
+      const heading = document.querySelector('.pagehead h1');
+      if (heading) heading.textContent = isEdit ? '재배일지작업 수정' : '재배일지작업 등록';
+      const cycleSelect = document.getElementById('cycleId');
+      if (cycleSelect) cycleSelect.disabled = isEdit;
+      const cancelBtn = document.getElementById('cancel');
+      if (cancelBtn) {
+        cancelBtn.href = isEdit && diaryId ? `/cultivation-diaries/${encodeURIComponent(diaryId)}` : '/cultivation-diaries';
+      }
+      const submitBtn = document.querySelector('#diaryForm button[type="submit"]');
+      if (submitBtn) submitBtn.textContent = isEdit ? '수정 저장' : '등록';
+      await initFormPage(isEdit, diaryId);
       return;
     }
     initListPage();

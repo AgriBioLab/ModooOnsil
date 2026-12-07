@@ -1,32 +1,34 @@
 <!doctype html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko">
 
   <head>
-    <title th:text="${greenhouseView == 'edit'} ? '모두의온실 | 온실 정보 수정' : '모두의온실 | 온실 정보 등록'">
+    <title>
       모두의온실 | 온실 정보 등록
     </title>
-    <th:block th:replace="~{fragments/common :: headBase}"></th:block>
+        <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
+    <link rel="stylesheet" href="/css/common.css" />
+    <script src="/js/common.js" defer></script>
     <link rel="stylesheet" href="/css/greenhouse.css" />
     <script src="/js/greenhouseForm.js" defer></script>
   </head>
 
-  <body th:attr="data-page=${greenhouseView == 'edit' ? 'gh-edit' : 'gh-create'},
-                 data-greenhouse-view=${greenhouseView},
-                 data-greenhouse-id=${greenhouseId}">
+  <body>
     <div class="app">
       <!-- 사이드바 -->
-      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+      <div id="sidebarSlot"></div>
 
       <div class="workarea">
         <!-- 상단 헤더 -->
-        <header th:replace="~{fragments/header :: header}"></header>
+        <div id="headerSlot"></div>
 
         <!-- 본문 -->
         <main>
           <nav class="crumb" aria-label="현재 위치">
             <span
-              id="crumb"
-              th:text="${greenhouseView == 'edit'} ? '온실 / 온실 정보 / 수정' : '온실 / 온실 정보 / 등록'">
+              id="crumb">
               온실 / 온실 정보 / 등록
             </span>
           </nav>
@@ -35,7 +37,7 @@
             <!-- 상단 제목 -->
             <div class="pagehead">
               <div>
-                <h1 th:text="${greenhouseView == 'edit'} ? '온실 정보 수정' : '온실 정보 등록'">
+                <h1>
                   온실 정보 등록
                 </h1>
               </div>
@@ -138,14 +140,13 @@
                 <a
                   class="btn"
                   id="ghCancel"
-                  th:href="${greenhouseView == 'edit'} ? @{/greenhouses/{id}(id=${greenhouseId})} : @{/greenhouses}">
+                  href="/greenhouses">
                   취소
                 </a>
                 <button
                   type="submit"
                   class="btn main"
-                  id="ghSubmitBtn"
-                  th:text="${greenhouseView == 'edit'} ? '수정 저장' : '등록'">
+                  id="ghSubmitBtn">
                   등록
                 </button>
               </div>
@@ -154,11 +155,9 @@
         </main>
 
         <!-- 푸터 -->
-        <footer th:replace="~{fragments/footer :: footer}"></footer>
+        <div id="footerSlot"></div>
       </div>
     </div>
-
-    <div th:replace="~{fragments/common :: toast}"></div>
   </body>
 
 </html>

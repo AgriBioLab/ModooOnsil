@@ -1,7 +1,4 @@
-<!doctype html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<body>
-<aside th:fragment="sidebar" class="sidebar" id="appSidebar" aria-label="서비스 탐색">
+<aside class="sidebar" id="appSidebar" aria-label="서비스 탐색">
   <div class="sidebar-head">
     <a class="brand" id="brand" href="/index.html" aria-label="모두의 온실 홈">
       <span class="brand-lockup is-inverse">
@@ -75,13 +72,10 @@
         </svg>
         작기계획
       </div>
-      <a class="navbtn nav-sub" th:href="@{/cultivation-plans}" data-go="cycle-list">
+      <a class="navbtn nav-sub" href="/cultivation-plans" data-go="cycle-list">
         작기계획목록
       </a>
-      <a
-        class="navbtn nav-sub"
-        th:href="@{/cultivation-plans/new}"
-        data-go="cycle-create">
+      <a class="navbtn nav-sub" href="/cultivation-plans/new" data-go="cycle-create">
         작기계획등록
       </a>
     </div>
@@ -98,14 +92,14 @@
         </svg>
         온실
       </div>
-      <a class="navbtn nav-sub" th:href="@{/greenhouses/environments}" data-go="env-list">
+      <a class="navbtn nav-sub" href="/greenhouses/environments" data-go="env-list">
         온실 환경변화
       </a>
-      <a class="navbtn nav-sub" th:href="@{/greenhouses/environment-issues}" data-go="issue-list">
+      <a class="navbtn nav-sub" href="/greenhouses/environment-issues" data-go="issue-list">
         온실 환경 이슈
       </a>
-      <a class="navbtn nav-sub" th:href="@{/greenhouses}" data-go="gh-list">온실목록</a>
-      <a class="navbtn nav-sub" th:href="@{/greenhouses/new}" data-go="gh-create">
+      <a class="navbtn nav-sub" href="/greenhouses" data-go="gh-list">온실목록</a>
+      <a class="navbtn nav-sub" href="/greenhouses/new" data-go="gh-create">
         온실등록
       </a>
     </div>
@@ -130,5 +124,3 @@
   </nav>
   <div class="sidebar-foot" id="sidebarFoot"></div>
 </aside>
-</body>
-</html>

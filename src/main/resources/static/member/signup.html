@@ -1,8 +1,13 @@
 <!doctype html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko">
 <head>
   <title>모두의온실 | 농민 회원가입</title>
-  <th:block th:replace="~{fragments/common :: headBase}"></th:block>
+      <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
+    <link rel="stylesheet" href="/css/common.css" />
+    <script src="/js/common.js" defer></script>
   <link rel="stylesheet" href="/css/auth.css" />
   <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" async></script>
   <script src="/js/auth.js" defer></script>
@@ -18,7 +23,7 @@
     </span>
     <span class="signup-topbar-sub">재배 관리</span>
   </a>
-  <a class="btn xs header-btn signup-topbar-btn" href="login">로그인 화면</a>
+  <a class="btn xs header-btn signup-topbar-btn" href="/login">로그인 화면</a>
 </header>
 <!-- 본문: 회원가입 단계 -->
 <main id="signupOverlay" class="signup-container" tabindex="-1">
@@ -38,12 +43,12 @@
     </ol>
     <section class="panel signup-panel" aria-labelledby="signupStepTitle">
       <div class="panel-head"><h2 id="signupStepTitle" tabindex="-1">회원정보 입력</h2></div>
-      <div class="panel-body" id="signupStepBody" th:insert="~{:: signupMemberForm}"></div>
+      <div class="panel-body" id="signupStepBody"></div>
     </section>
   </div>
   <!-- 단계 1 템플릿: 회원정보 입력 -->
   <template id="signupFormTemplate">
-    <form th:fragment="signupMemberForm" id="signupForm" class="login-form" novalidate>
+    <form id="signupForm" class="login-form" novalidate>
         <div class="signup-form-grid">
           <div class="form-group">
       <label class="form-label" for="signupFarmName">농장명 <span class="required" aria-hidden="true">*</span></label>
@@ -171,6 +176,5 @@
   <strong>모두의온실</strong>
   <span>농민 누구나 쉽고 간편하게 쓰는 온실 재배관리</span>
 </footer>
-<div th:replace="~{fragments/common :: toast}"></div>
 </body>
 </html>

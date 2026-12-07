@@ -311,8 +311,11 @@
   async function init() {
     const common = window.ModooCommon;
     await common.ready;
-    const memberData = document.getElementById('profileMemberData');
-    const member = { ...memberData.dataset };
+    const member = await common.currentMember();
+    if (!member) {
+      location.replace('/login');
+      return;
+    }
 
     const main = document.getElementById('main');
     const crumb = document.getElementById('crumb');

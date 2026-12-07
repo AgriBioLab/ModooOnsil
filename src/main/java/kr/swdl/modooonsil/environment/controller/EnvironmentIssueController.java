@@ -11,6 +11,6 @@ public class EnvironmentIssueController {
 
     @GetMapping({"/greenhouses/environment-issues", "/environment-issues"})
     public String environmentIssueList() {
-        return "greenhouse/environmentIssueList";
+        return "forward:/greenhouse/environmentIssueList.html";
     }
 }
